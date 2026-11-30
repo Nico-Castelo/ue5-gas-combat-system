@@ -18,7 +18,7 @@ UBladeLockOnComponent::UBladeLockOnComponent()
 
 void UBladeLockOnComponent::ToggleLockOn()
 {
-	if (CurrentTarget != nullptr)
+	if (CurrentTarget.IsValid())
 	{
 		ClearTarget();
 		return;
@@ -34,7 +34,7 @@ void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	
-	if (!UBladeGameplayStatics::IsAlive(CurrentTarget) || !UBladeGameplayStatics::IsAlive(GetOwner()))
+	if (!UBladeGameplayStatics::IsAlive(CurrentTarget.Get()) ||!UBladeGameplayStatics::IsAlive(GetOwner()))
 	{
 		ClearTarget();
 		return;
@@ -102,7 +102,7 @@ void UBladeLockOnComponent::FindBestTarget()
 	
 	CurrentTarget = BestTargetActor;
 	
-	if (CurrentTarget)
+	if (CurrentTarget.IsValid())
 	{
 		UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
 		ASC->AddLooseGameplayTag(BladeGameplayTags::State_LockedOn);
@@ -114,6 +114,6 @@ void UBladeLockOnComponent::ClearTarget()
 {
 	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
 	ASC->RemoveLooseGameplayTag(BladeGameplayTags::State_LockedOn);
-	CurrentTarget = nullptr;
+	CurrentTarget.Reset();
 	SetComponentTickEnabled(false);
 }

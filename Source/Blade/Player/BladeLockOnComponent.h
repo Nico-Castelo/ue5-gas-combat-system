@@ -33,8 +33,7 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category= "Lock")
 	float RotationSpeed = 10.0f;
 
-	UPROPERTY(Transient)
-	TObjectPtr<AActor> CurrentTarget = nullptr;
+	TWeakObjectPtr<AActor> CurrentTarget;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Lock")
 	float TargetRadius = 1000.0f;
@@ -45,5 +44,5 @@ protected:
 	
 public:
 	
-	AActor* GetCurrentTarget() const { return CurrentTarget; }
+	AActor* GetCurrentTarget() const { return CurrentTarget.Get(); }
 };
