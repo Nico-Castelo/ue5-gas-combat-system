@@ -5,6 +5,7 @@
 #include "Blade.h"
 #include "BladeGameplayTags.h"
 #include "BladePlayerCharacter.h"
+#include "Core/BladeGameplayStatics.h"
 #include "BladePlayerController.h"
 #include "Engine/OverlapResult.h"
 
@@ -17,16 +18,14 @@ UBladeLockOnComponent::UBladeLockOnComponent()
 
 void UBladeLockOnComponent::ToggleLockOn()
 {
-	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
-	
 	if (CurrentTarget != nullptr)
 	{
 		ClearTarget();
 		return;
 	}
-	
-	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Dead)) return;
-	
+
+	if (!UBladeGameplayStatics::IsAlive(GetOwner())) return;
+
 	FindBestTarget();
 }
 
@@ -35,21 +34,7 @@ void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	
-	if (!CurrentTarget)
-	{
-		ClearTarget();
-		return;
-	}
-	
-	UAbilitySystemComponent* TargetASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(CurrentTarget);
-	if (!TargetASC || TargetASC->HasMatchingGameplayTag(BladeGameplayTags::State_Dead))
-	{
-		ClearTarget();
-		return;
-	}
-	
-	UAbilitySystemComponent* OwnerASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
-	if (!OwnerASC || OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_Dead))
+	if (!UBladeGameplayStatics::IsAlive(CurrentTarget) || !UBladeGameplayStatics::IsAlive(GetOwner()))
 	{
 		ClearTarget();
 		return;
@@ -86,8 +71,11 @@ void UBladeLockOnComponent::FindBestTarget()
 	FCollisionShape Shape;
 	Shape.SetSphere(TargetRadius);
 	
+	FCollisionQueryParams QueryParams;
+	QueryParams.AddIgnoredActor(GetOwner());
+	
 	TArray<FOverlapResult> OverlapResults;
-	GetWorld()->OverlapMultiByChannel(OverlapResults, Center, FQuat::Identity, ECC_LockOnTarget, Shape);
+	GetWorld()->OverlapMultiByChannel(OverlapResults, Center, FQuat::Identity, ECC_LockOnTarget, Shape, QueryParams);
 	
 	AActor* BestTargetActor = nullptr;
 	
@@ -96,11 +84,7 @@ void UBladeLockOnComponent::FindBestTarget()
 	for (FOverlapResult& Overlap : OverlapResults)
 	{
 		AActor* Target = Overlap.GetActor();
-		if (!Target) continue;
-		
-		UAbilitySystemComponent* TargetASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Target);
-
-		if (!TargetASC || TargetASC->HasMatchingGameplayTag(BladeGameplayTags::State_Dead)) continue;
+		if (!UBladeGameplayStatics::IsAlive(Target)) continue;
 		
 		FVector ToTarget = (Target->GetActorLocation() - CameraLocation).GetSafeNormal();
 		
