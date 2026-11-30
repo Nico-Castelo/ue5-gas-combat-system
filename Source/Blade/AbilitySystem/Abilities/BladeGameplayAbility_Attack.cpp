@@ -46,37 +46,47 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 	const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	
+
+	if (!IsAttackSetupValid() || !CommitAbility(Handle, ActorInfo, ActivationInfo))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+
 	UpdateWarpTarget();
 
 	ComboIndex = 0;
 	bComboInputQueued = false;
 	bComboWindowOpen = false;
 	bBlockCancelWindowOpen = true;
-	
-	if (!ensureMsgf(AttackMontage, TEXT("No AttackMontage specified for %s"), *GetNameSafe(this)))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-		return;
-	}
-	
+
+	GetAbilitySystemComponentFromActorInfo()->AddLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
+
+	ListenForAttackEvents();
+
+	const FName StartSection = ComboSections.IsValidIndex(0) ? ComboSections[0] : NAME_None;
+	PlayMontageAndEndOnCompletion(AttackMontage, StartSection);
+
+	UE_LOG(LogGame, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
+}
+
+bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
+{
+	if (!ensureMsgf(AttackMontage, TEXT("No AttackMontage specified for %s"), *GetNameSafe(this))) return false;
+
 	for (const FName SectionName : ComboSections)
 	{
 		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("Invalid section name %s in AttackMontage for %s"), *SectionName.ToString(), *GetNameSafe(AttackMontage)))
 		{
-			EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-			return;
+			return false;
 		}
 	}
-	
-	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
-	{
-		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
-		return;
-	}
-	
-	GetAbilitySystemComponentFromActorInfo()->AddLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
-	
+
+	return true;
+}
+
+void UBladeGameplayAbility_Attack::ListenForAttackEvents()
+{
 	UAbilityTask_WaitGameplayEvent* WaitCombo = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
 	this, BladeGameplayTags::Event_Input_ComboQueued, nullptr, false);
 	WaitCombo->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboQueued);
@@ -121,11 +131,6 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 		this, BladeGameplayTags::Event_Combat_HitDealt, nullptr, false);
 	WeaponHit->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnWeaponHit);
 	WeaponHit->ReadyForActivation();
-	
-	const FName StartSection = ComboSections.IsValidIndex(0) ? ComboSections[0] : NAME_None;
-	PlayMontageAndEndOnCompletion(AttackMontage, StartSection);
-	
-	UE_LOG(LogGame, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
 
 void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle Handle,
