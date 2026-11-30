@@ -15,6 +15,8 @@ void UBladeAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectM
 	
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
+		if (GetMaxHealth() <= 0.0f) return;
+
 		SetHealth(FMath::Clamp(GetHealth(), 0.0f, GetMaxHealth()));
 		
 		UAbilitySystemComponent* OwnerASC = GetOwningAbilitySystemComponent();
@@ -31,6 +33,8 @@ void UBladeAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectM
 	
 	if (Data.EvaluatedData.Attribute == GetPostureAttribute())
 	{
+		if (GetMaxPosture() <= 0.0f) return;
+
 		SetPosture(FMath::Clamp(GetPosture(), 0.0f, GetMaxPosture()));
 		
 		UAbilitySystemComponent* OwnerASC = GetOwningAbilitySystemComponent();
