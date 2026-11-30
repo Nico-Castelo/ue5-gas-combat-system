@@ -81,13 +81,6 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 	UE_LOG(LogGame, Verbose, TEXT("Evade activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
 
-void UBladeGameplayAbility_Evade::OnMontageBlendOut()
-{
-	Super::OnMontageBlendOut();
-	
-	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
-}
-
 void UBladeGameplayAbility_Evade::OnRecoveryStarted(FGameplayEventData Payload)
 {
 	const UCharacterMovementComponent* MovementComponent = Cast<UCharacterMovementComponent>(CurrentActorInfo->MovementComponent.Get());
