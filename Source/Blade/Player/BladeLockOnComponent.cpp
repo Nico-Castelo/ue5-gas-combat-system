@@ -39,19 +39,22 @@ void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 		ClearTarget();
 		return;
 	}
-	
-	APawn* OwnerPawn = Cast<APawn>(GetOwner());
-	
+
+	RotateCameraTowardsTarget(DeltaTime);
+}
+
+void UBladeLockOnComponent::RotateCameraTowardsTarget(float DeltaTime) const
+{
+	const APawn* OwnerPawn = Cast<APawn>(GetOwner());
 	AController* Controller = OwnerPawn ? OwnerPawn->GetController() : nullptr;
 	if (!Controller) return;
-		
-	FVector Direction = (CurrentTarget->GetActorLocation() - GetOwner()->GetActorLocation());
-	
+
+	const FVector Direction = CurrentTarget->GetActorLocation() - GetOwner()->GetActorLocation();
+
 	FRotator LookRotation = Direction.Rotation();
 	LookRotation.Pitch += PitchOffset;
-	
-	FRotator SmoothedRotation = FMath::RInterpTo(Controller->GetControlRotation(), LookRotation, DeltaTime, RotationSpeed);
-	
+
+	const FRotator SmoothedRotation = FMath::RInterpTo(Controller->GetControlRotation(), LookRotation, DeltaTime, RotationSpeed);
 	Controller->SetControlRotation(SmoothedRotation);
 }
 

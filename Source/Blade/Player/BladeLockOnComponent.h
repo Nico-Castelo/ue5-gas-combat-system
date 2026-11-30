@@ -24,6 +24,8 @@ protected:
 	void FindBestTarget();
 	
 	void ClearTarget();
+
+	void RotateCameraTowardsTarget(float DeltaTime) const;
 	
 	UPROPERTY(EditDefaultsOnly, Category= "Lock")
 	float PitchOffset = -15.0f;
@@ -36,7 +38,7 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Lock")
 	float TargetRadius = 1000.0f;
-	
+
 	/** Targets less aligned than this with the camera can't be locked. 0.3 is about 72 degrees to each side */
 	UPROPERTY(EditDefaultsOnly, Category = "Lock", meta = (ClampMin = "-1.0", ClampMax = "1.0"))
 	float MinTargetDot = 0.3f;
