@@ -79,7 +79,7 @@ void UBladeLockOnComponent::FindBestTarget()
 	
 	AActor* BestTargetActor = nullptr;
 	
-	float BestDot = 0.3f;
+	float BestDot = MinTargetDot;
 	
 	for (FOverlapResult& Overlap : OverlapResults)
 	{
