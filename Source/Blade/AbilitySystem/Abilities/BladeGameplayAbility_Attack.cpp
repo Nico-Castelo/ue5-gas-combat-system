@@ -72,7 +72,7 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 
 bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
 {
-	if (!ensureMsgf(AttackMontage, TEXT("No AttackMontage specified for %s"), *GetNameSafe(this))) return false;
+	if (!ensureMsgf(AttackMontage, TEXT("%s: AttackMontage is not set"), *GetNameSafe(this))) return false;
 
 	for (const FName SectionName : ComboSections)
 	{
@@ -365,9 +365,9 @@ void UBladeGameplayAbility_Attack::OnHitWindowEnd(FGameplayEventData Payload)
 
 void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 {
-	if (!ensureMsgf(DamageEffect, TEXT("No Damage Effect specified for %s"), *GetNameSafe(this))) return;
-	if (!ensureMsgf(PostureDamageEffect, TEXT("No Posture Damage Effect specified for %s"), *GetNameSafe(this))) return;
-	if (!ensureMsgf(DeflectPostureDamageEffect, TEXT("No Deflect Posture Damage Effect specified for %s"), *GetNameSafe(this))) return;
+	if (!ensureMsgf(DamageEffect, TEXT("%s: DamageEffect is not set"), *GetNameSafe(this))) return;
+	if (!ensureMsgf(PostureDamageEffect, TEXT("%s: PostureDamageEffect is not set"), *GetNameSafe(this))) return;
+	if (!ensureMsgf(DeflectPostureDamageEffect, TEXT("%s: DeflectPostureDamageEffect is not set"), *GetNameSafe(this))) return;
 
 	UAbilitySystemComponent* SourceASC = GetAbilitySystemComponentFromActorInfo();
 

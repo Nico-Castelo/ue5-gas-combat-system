@@ -27,7 +27,7 @@ void UBladeGameplayAbility_Sprint::ActivateAbility(const FGameplayAbilitySpecHan
 		return;
 	}
 	
-	if (ensureMsgf(SprintEffect, TEXT("SprintEffect not set on %s"), *GetName()))
+	if (ensureMsgf(SprintEffect, TEXT("%s: SprintEffect is not set"), *GetNameSafe(this)))
 	{
 		const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(SprintEffect);
 		SprintEffectHandle = ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);

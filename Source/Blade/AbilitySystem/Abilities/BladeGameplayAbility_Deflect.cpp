@@ -25,7 +25,7 @@ void UBladeGameplayAbility_Deflect::ActivateAbility(const FGameplayAbilitySpecHa
 		return;
 	}
 	
-	if (ensureMsgf(DeflectWindowEffect, TEXT("DeflectWindowEffect not set on %s"), *GetName()))
+	if (ensureMsgf(DeflectWindowEffect, TEXT("%s: DeflectWindowEffect is not set"), *GetNameSafe(this)))
 	{
 		const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(DeflectWindowEffect);
 		if (Spec.IsValid())

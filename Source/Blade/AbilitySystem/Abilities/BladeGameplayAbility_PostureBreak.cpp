@@ -27,7 +27,7 @@ void UBladeGameplayAbility_PostureBreak::ActivateAbility(const FGameplayAbilityS
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 		
-	if (!ensureMsgf(PostureBreakMontage, TEXT("No PostureBreakMontage specified for %s"), *GetNameSafe(this)))
+	if (!ensureMsgf(PostureBreakMontage, TEXT("%s: PostureBreakMontage is not set"), *GetNameSafe(this)))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
@@ -49,7 +49,7 @@ void UBladeGameplayAbility_PostureBreak::EndAbility(const FGameplayAbilitySpecHa
 {
 	if (!IsEndAbilityValid(Handle, ActorInfo)) return;
 	
-	if (ensureMsgf(ResetPostureEffect, TEXT("No ResetPosture specified for %s"), *GetNameSafe(this)))
+	if (ensureMsgf(ResetPostureEffect, TEXT("%s: ResetPostureEffect is not set"), *GetNameSafe(this)))
 	{
 		const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(ResetPostureEffect);
 		if (Spec.IsValid())

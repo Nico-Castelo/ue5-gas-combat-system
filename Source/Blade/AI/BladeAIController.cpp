@@ -19,7 +19,7 @@ void ABladeAIController::OnPossess(APawn* InPawn)
 {
 	Super::OnPossess(InPawn);
 	
-	if (!ensureMsgf(BehaviourTree, TEXT("BehaviourTree not assigned to %s"), *GetNameSafe(this))) return;
+	if (!ensureMsgf(BehaviourTree, TEXT("%s: BehaviourTree is not set"), *GetNameSafe(this))) return;
 		
 	RunBehaviorTree(BehaviourTree);
 	

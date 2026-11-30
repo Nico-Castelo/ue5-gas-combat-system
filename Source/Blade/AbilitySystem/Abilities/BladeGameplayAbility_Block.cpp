@@ -35,7 +35,7 @@ void UBladeGameplayAbility_Block::ActivateAbility(const FGameplayAbilitySpecHand
 		return;
 	}
 	
-	if (ensureMsgf(SlowEffect, TEXT("SlowEffect not set on %s"), *GetName()))
+	if (ensureMsgf(SlowEffect, TEXT("%s: SlowEffect is not set"), *GetNameSafe(this)))
 	{
 		const FGameplayEffectSpecHandle Spec = MakeOutgoingGameplayEffectSpec(SlowEffect);
 		SlowEffectHandle = ApplyGameplayEffectSpecToOwner(Handle, ActorInfo, ActivationInfo, Spec);
@@ -66,7 +66,7 @@ void UBladeGameplayAbility_Block::EndAbility(const FGameplayAbilitySpecHandle Ha
 
 void UBladeGameplayAbility_Block::OnBlockHit(FGameplayEventData Payload)
 {
-	if (!ensureMsgf(BlockHitMontage, TEXT("BlockHitMontage not set on %s"), *GetName()))
+	if (!ensureMsgf(BlockHitMontage, TEXT("%s: BlockHitMontage is not set"), *GetNameSafe(this)))
 	{
 		return;
 	}

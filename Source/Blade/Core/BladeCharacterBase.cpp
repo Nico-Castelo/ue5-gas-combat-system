@@ -40,7 +40,7 @@ void ABladeCharacterBase::PossessedBy(AController* NewController)
 	for (const TSubclassOf<UGameplayEffect>& EffectClass : DefaultAttributeEffects)
 	{
 		FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(EffectClass, 1.0f, ASC->MakeEffectContext());
-		if (ensureMsgf(SpecHandle.IsValid(), TEXT("%s: GE_Init_Attributes not set in Blueprint"), *GetNameSafe(this)))
+		if (ensureMsgf(SpecHandle.IsValid(), TEXT("%s: an entry in DefaultAttributeEffects is not set"), *GetNameSafe(this)))
 		{
 			ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
 		}
