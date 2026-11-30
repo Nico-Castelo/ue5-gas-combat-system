@@ -29,6 +29,7 @@ public:
 	
 	void StartHitStop(float Duration);
 	
+	/** The lock-on target for the player, the AI focus for enemies. Null when there is none */
 	virtual AActor* GetCombatTarget() const;
 	
 protected:

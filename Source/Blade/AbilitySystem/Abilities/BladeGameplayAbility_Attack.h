@@ -30,7 +30,9 @@ protected:
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 	
 	void AdvanceCombo(bool bJumpNow);
-	
+
+	void UpdateWarpTarget() const;
+
 	EBladeHitResult DetermineHitResult(const UAbilitySystemComponent& TargetASC) const;
 	
 	void ApplyHitEffects(EBladeHitResult HitResult, UAbilitySystemComponent& SourceASC, UAbilitySystemComponent& TargetASC) const;
@@ -100,7 +102,15 @@ protected:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	FName WarpTargetName = TEXT("CombatTarget");
-	
+
+	/** Distance from the target where the attack stops */
+	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
+	float AttackStopDistance = 100.0f;
+
+	/** Targets farther than this are not chased */
+	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
+	float MaxWarpDistance = 400.0f;
+
 private:
 	
 	UBladeWeaponTraceComponent* GetWeaponTraceComponent() const;

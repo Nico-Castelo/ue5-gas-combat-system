@@ -47,18 +47,8 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
 	
-	ABladeCharacterBase* Character = Cast<ABladeCharacterBase>(GetAvatarActorFromActorInfo());
-	check(Character);
-	
-	// @todo: Update or remove the warp target when lock-on changes during an active combo.
-	const AActor* Target = Character->GetCombatTarget();
-	UMotionWarpingComponent* MotionWarpingComp = GetMotionWarpingComponent();
-	
-	if (Target && MotionWarpingComp)
-	{
-		MotionWarpingComp->AddOrUpdateWarpTargetFromComponent(WarpTargetName, Target->GetRootComponent(), NAME_None, true, EWarpTargetLocationOffsetDirection::TargetsForwardVector);
-	}
-	
+	UpdateWarpTarget();
+
 	ComboIndex = 0;
 	bComboInputQueued = false;
 	bComboWindowOpen = false;
@@ -174,6 +164,9 @@ void UBladeGameplayAbility_Attack::AdvanceCombo(bool bJumpNow)
 	
 	// @todo: else is not being used but will be kept for now.
 	
+	// Each combo hit tracks the target again from where we are now
+	UpdateWarpTarget();
+
 	if (bJumpNow)
 	{
 		MontageJumpToSection(ComboSections[NextSection]);
@@ -190,6 +183,35 @@ void UBladeGameplayAbility_Attack::AdvanceCombo(bool bJumpNow)
 	check(ASC);
 	
 	ASC->AddLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
+}
+
+void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
+{
+	UMotionWarpingComponent* MotionWarpingComp = GetMotionWarpingComponent();
+	if (!MotionWarpingComp) return;
+
+	const ABladeCharacterBase* Character = Cast<ABladeCharacterBase>(GetAvatarActorFromActorInfo());
+	
+	const AActor* Target = Character ? Character->GetCombatTarget() : nullptr;
+
+	const FVector OwnerLocation = Character ? Character->GetActorLocation() : FVector::ZeroVector;
+	const float Distance = Target ? FVector::Dist2D(OwnerLocation, Target->GetActorLocation()) : 0.0f;
+	
+	if (!Target || Distance > MaxWarpDistance)
+	{
+		MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
+		return;
+	}
+	
+	const FVector ToTarget = (Target->GetActorLocation() - OwnerLocation).GetSafeNormal2D();
+
+	// If we're already closer than the stop distance, stay put instead of stepping back
+	const FVector WarpLocation = Distance > AttackStopDistance
+		? Target->GetActorLocation() - ToTarget * AttackStopDistance
+		: OwnerLocation;
+
+	MotionWarpingComp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName,
+		FVector(WarpLocation.X, WarpLocation.Y, OwnerLocation.Z), ToTarget.Rotation());
 }
 
 EBladeHitResult UBladeGameplayAbility_Attack::DetermineHitResult(const UAbilitySystemComponent& TargetASC) const
@@ -353,7 +375,7 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	
 	if (TargetASC->HasMatchingGameplayTag(BladeGameplayTags::State_Dead)) return;
 	
-	// @todo: Pending refactor for core gameplay and deflect window
+	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
 	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
