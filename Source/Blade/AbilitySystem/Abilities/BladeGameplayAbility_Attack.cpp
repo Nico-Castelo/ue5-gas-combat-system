@@ -85,6 +85,31 @@ bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
 	return true;
 }
 
+void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle Handle,
+	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
+	bool bReplicateEndAbility, bool bWasCancelled)
+{
+	if (UBladeWeaponTraceComponent* Trace = GetWeaponTraceComponent())
+	{
+		Trace->StopTrace();
+	}
+
+	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
+	check(ASC);
+	
+	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Committed))
+	{
+		ASC->RemoveLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
+	}
+	
+	if (UMotionWarpingComponent* MotionWarpingComp = GetMotionWarpingComponent())
+	{
+		MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
+	}
+	
+	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
 void UBladeGameplayAbility_Attack::ListenForAttackEvents()
 {
 	UAbilityTask_WaitGameplayEvent* WaitCombo = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
@@ -131,31 +156,6 @@ void UBladeGameplayAbility_Attack::ListenForAttackEvents()
 		this, BladeGameplayTags::Event_Combat_HitDealt, nullptr, false);
 	WeaponHit->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnWeaponHit);
 	WeaponHit->ReadyForActivation();
-}
-
-void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle Handle,
-	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
-	bool bReplicateEndAbility, bool bWasCancelled)
-{
-	if (UBladeWeaponTraceComponent* Trace = GetWeaponTraceComponent())
-	{
-		Trace->StopTrace();
-	}
-
-	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
-	check(ASC);
-	
-	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Committed))
-	{
-		ASC->RemoveLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
-	}
-	
-	if (UMotionWarpingComponent* MotionWarpingComp = GetMotionWarpingComponent())
-	{
-		MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
-	}
-	
-	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
 
 void UBladeGameplayAbility_Attack::AdvanceCombo(bool bJumpNow)
