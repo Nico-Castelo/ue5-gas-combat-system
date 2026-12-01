@@ -4,7 +4,7 @@
 #include "BladeGameplayAbility.h"
 #include "BladeGameplayAbility_HitReact.generated.h"
 
-enum class EHitDirection : uint8
+enum class EBladeHitDirection : uint8
 {
 	Forward,
 	Backward,
@@ -25,9 +25,9 @@ protected:
 	
 	virtual void ActivateAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, const FGameplayEventData* TriggerEventData) override;
 	
-	EHitDirection CalculateHitDirection(const AActor* Attacker) const;
+	EBladeHitDirection CalculateHitDirection(const AActor* Attacker) const;
 	
-	static FName DirectionSectionName(EHitDirection Direction);
+	static FName DirectionSectionName(EBladeHitDirection Direction);
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Animation")
 	TObjectPtr<UAnimMontage> HitReactMontage;

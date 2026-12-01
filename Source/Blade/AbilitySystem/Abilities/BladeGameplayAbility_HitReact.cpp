@@ -45,7 +45,7 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 		return;
 	}
 
-	const EHitDirection Direction = CalculateHitDirection(TriggerEventData->Instigator);
+	const EBladeHitDirection Direction = CalculateHitDirection(TriggerEventData->Instigator);
 	const FName Section = DirectionSectionName(Direction);
 
 	if (!ensureMsgf(HitReactMontage, TEXT("%s: HitReactMontage is not set"), *GetNameSafe(this)) ||
@@ -61,7 +61,7 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 		*Section.ToString(), *GetNameSafe(GetAvatarActorFromActorInfo()), *GetNameSafe(TriggerEventData->Instigator));
 }
 
-EHitDirection UBladeGameplayAbility_HitReact::CalculateHitDirection(const AActor* Attacker) const
+EBladeHitDirection UBladeGameplayAbility_HitReact::CalculateHitDirection(const AActor* Attacker) const
 {
 	const AActor* Avatar = GetAvatarActorFromActorInfo();
 	const FVector ToAttacker = (Attacker->GetActorLocation() - Avatar->GetActorLocation()).GetSafeNormal2D();
@@ -70,14 +70,14 @@ EHitDirection UBladeGameplayAbility_HitReact::CalculateHitDirection(const AActor
 
 	const float ForwardDot = FVector::DotProduct(ToAttacker, Avatar->GetActorForwardVector());
 
-	if (ForwardDot > FrontBackMinDot)  return EHitDirection::Forward;
-	if (ForwardDot < -FrontBackMinDot) return EHitDirection::Backward;
+	if (ForwardDot > FrontBackMinDot)  return EBladeHitDirection::Forward;
+	if (ForwardDot < -FrontBackMinDot) return EBladeHitDirection::Backward;
 
 	const float RightDot = FVector::DotProduct(ToAttacker, Avatar->GetActorRightVector());
-	return RightDot > 0.0f ? EHitDirection::Right : EHitDirection::Left;
+	return RightDot > 0.0f ? EBladeHitDirection::Right : EBladeHitDirection::Left;
 }
 
-FName UBladeGameplayAbility_HitReact::DirectionSectionName(EHitDirection Direction)
+FName UBladeGameplayAbility_HitReact::DirectionSectionName(EBladeHitDirection Direction)
 {
 	static const FName Forward(TEXT("Forward"));
 	static const FName Backward(TEXT("Backward"));
@@ -86,10 +86,10 @@ FName UBladeGameplayAbility_HitReact::DirectionSectionName(EHitDirection Directi
 
 	switch (Direction)
 	{
-	case EHitDirection::Forward:  return Forward;
-	case EHitDirection::Backward: return Backward;
-	case EHitDirection::Left:     return Left;
-	case EHitDirection::Right:    return Right;
+	case EBladeHitDirection::Forward:  return Forward;
+	case EBladeHitDirection::Backward: return Backward;
+	case EBladeHitDirection::Left:     return Left;
+	case EBladeHitDirection::Right:    return Right;
 	}
 
 	return Forward;
