@@ -15,6 +15,7 @@ void UBladeAttributeSet::PostGameplayEffectExecute(const struct FGameplayEffectM
 	
 	if (Data.EvaluatedData.Attribute == GetHealthAttribute())
 	{
+		// Max values are still 0 until the init effect is applied
 		if (GetMaxHealth() <= 0.0f) return;
 
 		SetHealth(FMath::Clamp(GetHealth(), 0.0f, GetMaxHealth()));
