@@ -33,7 +33,7 @@ protected:
 
 	void ListenForAttackEvents();
 
-	void AdvanceCombo(bool bJumpNow);
+	void AdvanceCombo();
 
 	void UpdateWarpTarget() const;
 

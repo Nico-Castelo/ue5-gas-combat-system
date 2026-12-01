@@ -158,28 +158,19 @@ void UBladeGameplayAbility_Attack::ListenForAttackEvents()
 	WeaponHit->ReadyForActivation();
 }
 
-void UBladeGameplayAbility_Attack::AdvanceCombo(bool bJumpNow)
+void UBladeGameplayAbility_Attack::AdvanceCombo()
 {
 	const int32 NextSection = ComboIndex + 1 < ComboSections.Num() ? ComboIndex + 1 : 0;
 	bComboInputQueued = false;
-	
+
 	if (!ComboSections.IsValidIndex(NextSection)) return;
-	
+
 	bBlockCancelWindowOpen = true;
-	
-	// @todo: else is not being used but will be kept for now.
-	
+
 	// Each combo hit tracks the target again from where we are now
 	UpdateWarpTarget();
 
-	if (bJumpNow)
-	{
-		MontageJumpToSection(ComboSections[NextSection]);
-	}
-	else
-	{
-		MontageSetNextSectionName(ComboSections[ComboIndex], ComboSections[NextSection]);
-	}
+	MontageJumpToSection(ComboSections[NextSection]);
 
 	ComboIndex = NextSection;
 	bComboWindowOpen = false;
@@ -333,7 +324,7 @@ void UBladeGameplayAbility_Attack::OnRecoveryStarted(FGameplayEventData Payload)
 	
 	if (bComboInputQueued)
 	{
-		AdvanceCombo(true);
+		AdvanceCombo();
 	}
 }
 
@@ -407,7 +398,7 @@ void UBladeGameplayAbility_Attack::OnComboQueued(FGameplayEventData Payload)
 	}
 	else
 	{
-		AdvanceCombo(true);
+		AdvanceCombo();
 	}
 }
 
