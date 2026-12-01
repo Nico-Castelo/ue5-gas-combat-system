@@ -48,6 +48,7 @@ void UBladeAttributeBarWidget::UpdatePercent()
 	
 	const float Value = ASC->GetNumericAttribute(Attribute);
 	const float MaxValue = ASC->GetNumericAttribute(MaxAttribute);
-	
+
+	// @todo: Show recent damage as a trail that catches up after a short delay.
 	ProgressBar->SetPercent(FMath::IsNearlyZero(MaxValue) ? 0.0f : Value / MaxValue);
 }
