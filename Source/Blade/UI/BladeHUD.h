@@ -19,6 +19,9 @@ protected:
 
 	virtual void BeginPlay() override;
 
+	UFUNCTION()
+	void OnPossessedPawnChanged(APawn* OldPawn, APawn* NewPawn);
+
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UBladeMainHUDWidget> MainWidgetClass;
 
