@@ -66,10 +66,12 @@ EHitDirection UBladeGameplayAbility_HitReact::CalculateHitDirection(const AActor
 	const AActor* Avatar = GetAvatarActorFromActorInfo();
 	const FVector ToAttacker = (Attacker->GetActorLocation() - Avatar->GetActorLocation()).GetSafeNormal2D();
 
+	constexpr float FrontBackMinDot = 0.71f;
+
 	const float ForwardDot = FVector::DotProduct(ToAttacker, Avatar->GetActorForwardVector());
 
-	if (ForwardDot > 0.5f)  return EHitDirection::Forward;
-	if (ForwardDot < -0.5f) return EHitDirection::Backward;
+	if (ForwardDot > FrontBackMinDot)  return EHitDirection::Forward;
+	if (ForwardDot < -FrontBackMinDot) return EHitDirection::Backward;
 
 	const float RightDot = FVector::DotProduct(ToAttacker, Avatar->GetActorRightVector());
 	return RightDot > 0.0f ? EHitDirection::Right : EHitDirection::Left;
