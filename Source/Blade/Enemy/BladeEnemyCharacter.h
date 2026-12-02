@@ -15,12 +15,12 @@ class BLADE_API ABladeEnemyCharacter : public ABladeCharacterBase
 public:
 
 	ABladeEnemyCharacter();
+	
+	virtual void BeginPlay() override;
+	
+	virtual AActor* GetCombatTarget() const override;
 
 protected:
-
-	virtual void BeginPlay() override;
-
-	virtual AActor* GetCombatTarget() const override;
 
 	void OnHitReceived(const FGameplayEventData* Payload);
 
