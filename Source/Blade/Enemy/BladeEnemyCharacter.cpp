@@ -17,8 +17,6 @@ void ABladeEnemyCharacter::BeginPlay()
 
 	ASC->GenericGameplayEventCallbacks.FindOrAdd(BladeGameplayTags::Event_Combat_HitReceived)
 		.AddUObject(this, &ABladeEnemyCharacter::OnHitReceived);
-
-	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).AddUObject(this, &ABladeEnemyCharacter::OnDeadTagChanged);
 }
 
 AActor* ABladeEnemyCharacter::GetCombatTarget() const
@@ -43,10 +41,17 @@ void ABladeEnemyCharacter::OnHitReceived(const FGameplayEventData* Payload)
 	BarsWidget->AddToMainCanvas();
 }
 
-void ABladeEnemyCharacter::OnDeadTagChanged(const FGameplayTag Tag, int32 NewCount)
+void ABladeEnemyCharacter::Death(const FGameplayTag Tag, int32 NewCount)
 {
-	if (NewCount == 0 || !BarsWidget) return;
-
-	BarsWidget->RemoveFromParent();
-	BarsWidget = nullptr;
+	Super::Death(Tag, NewCount);
+	
+	if (NewCount == 0) return;
+	
+	if (BarsWidget)
+	{
+		BarsWidget->RemoveFromParent();
+		BarsWidget = nullptr;
+	}
+	
+	SetLifeSpan(5.0f);
 }

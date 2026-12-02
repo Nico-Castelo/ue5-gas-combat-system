@@ -23,8 +23,8 @@ public:
 protected:
 
 	void OnHitReceived(const FGameplayEventData* Payload);
-
-	void OnDeadTagChanged(const FGameplayTag Tag, int32 NewCount);
+	
+	virtual void Death(const FGameplayTag Tag, int32 NewCount) override;
 
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UBladeEnemyBarsWidget> BarsWidgetClass;

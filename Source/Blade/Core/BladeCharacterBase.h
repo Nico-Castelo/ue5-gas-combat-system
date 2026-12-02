@@ -40,7 +40,7 @@ protected:
 	
 	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
 	
-	void Death(const FGameplayTag Tag, int32 NewCount);
+	virtual void Death(const FGameplayTag Tag, int32 NewCount);
 	
 	UPROPERTY(VisibleAnywhere, Category = "Ability System")
 	TObjectPtr<UAbilitySystemComponent> ASC;
