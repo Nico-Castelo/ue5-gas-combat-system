@@ -374,10 +374,10 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
 	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
+	NotifyHitReceived(*TargetASC, Payload.Target);
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
 	PlayHitFeedback(HitResult, *TargetASC, Payload.ContextHandle);
-	NotifyHitReceived(*TargetASC, Payload.Target);
-
+	
 	UE_LOG(LogGame, Log, TEXT("Hit resolved [%s]: %s -> %s | Attacker Posture %.0f | Defender Health %.0f, Posture %.0f"),
 		HitResultToString(HitResult),
 		*GetNameSafe(GetAvatarActorFromActorInfo()), *GetNameSafe(Payload.Target),
