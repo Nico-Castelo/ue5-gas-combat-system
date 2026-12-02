@@ -85,4 +85,5 @@ void ABladeCharacterBase::Death(const FGameplayTag Tag, int32 NewCount)
 	
 	OwningController->SetIgnoreMoveInput(true);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+	SetLifeSpan(5.0f);
 }
