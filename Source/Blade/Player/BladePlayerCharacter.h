@@ -22,8 +22,9 @@ public:
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 	
 	virtual void PossessedBy(AController* NewController) override;
-
 	
+	virtual AActor* GetCombatTarget() const override;
+
 protected:
 	
 	void UpdateRotationMode();
@@ -49,8 +50,6 @@ protected:
 	void SprintEnd();
 	
 	void LockOn();
-	
-	virtual AActor* GetCombatTarget() const override;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> Input_Move;
