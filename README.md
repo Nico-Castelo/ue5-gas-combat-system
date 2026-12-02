@@ -26,14 +26,16 @@ The main goal of the project is to build a strong understanding of the Gameplay 
 * Lock-on and directional strafe movement
 * Attack combos
 * Parry / deflect mechanic (player only, for now)
-* Posture break, with posture reset when the reaction ends
+* Posture break into a knockdown. The character gets back up after a few seconds and posture resets
 * Posture regen via GAS MMC
+* Health and posture UI. Player bars on the HUD and enemy bars above its head after the first hit
+* Hit feedback through Gameplay Cues and hit stop (placeholder VFX and sound)
+* Attacks track the lock-on target with Motion Warping
 
 # Planned / WIP
 
-* Knockdown and executions after a posture break
-* Health and posture UI
-* Combat sounds and VFX through Gameplay Cues. A licensed VFX pack is on disk locally and not wired up; it is not in this repository
+* Executions on a knocked down enemy
+* Different sounds and VFX for clean hits, blocks and deflects. The current ones come from a licensed pack that is not in this repository
 * The current animation pack stays until the combat loop is finished. Switching packs is a later call, not the next step
 * Improve hit detection and the lock-on component
 
