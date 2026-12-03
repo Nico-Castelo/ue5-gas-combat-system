@@ -27,10 +27,20 @@ void UBladeWeaponTraceComponent::BeginPlay()
 	Super::BeginPlay();
 	
 	ABladeCharacterBase* Character = Cast<ABladeCharacterBase>(GetOwner());
-
 	if (!ensureMsgf(Character, TEXT("%s: the owner is not a BladeCharacterBase"), *GetName())) return;
+	
+	// The trace only runs while an attack ability has it on, so the owner must have an ASC
+	AbilitySystemComponent = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Character);
+	ensureMsgf(AbilitySystemComponent.IsValid(), TEXT("%s: owner %s has no AbilitySystemComponent"), *GetName(), *Character->GetName());
 
 	WeaponMesh = Character->GetWeaponMesh();
+	if (ensureMsgf(WeaponMesh, TEXT("%s: owner %s has no WeaponMesh"), *GetName(), *Character->GetName()))
+	{
+		ensureMsgf(WeaponMesh->DoesSocketExist(TraceStartSocketName),
+			TEXT("%s: socket '%s' does not exist on WeaponMesh"), *GetName(), *TraceStartSocketName.ToString());
+		ensureMsgf(WeaponMesh->DoesSocketExist(TraceEndSocketName),
+			TEXT("%s: socket '%s' does not exist on WeaponMesh"), *GetName(), *TraceEndSocketName.ToString());
+	}
 }
 
 void UBladeWeaponTraceComponent::TickComponent(float DeltaTime, ELevelTick TickType,
@@ -38,9 +48,8 @@ void UBladeWeaponTraceComponent::TickComponent(float DeltaTime, ELevelTick TickT
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	
-	// The trace only runs while an attack ability has it on, so the owner must have an ASC
-	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(GetOwner());
-	if (!ensure(ASC)) return;
+	UAbilitySystemComponent* ASC = AbilitySystemComponent.Get();
+	if (!ASC) return;
 
 	const FVector Start = WeaponMesh->GetSocketLocation(TraceStartSocketName);
 	const FVector End = WeaponMesh->GetSocketLocation(TraceEndSocketName);
@@ -74,7 +83,7 @@ void UBladeWeaponTraceComponent::TickComponent(float DeltaTime, ELevelTick TickT
 
 void UBladeWeaponTraceComponent::StartTrace()
 {
-	if (!ensure(WeaponMesh)) return;
+	if (!WeaponMesh || !AbilitySystemComponent.IsValid()) return;
 
 	HitActors.Reset();
 	SetComponentTickEnabled(true);
@@ -82,12 +91,13 @@ void UBladeWeaponTraceComponent::StartTrace()
 
 void UBladeWeaponTraceComponent::StopTrace()
 {
+	HitActors.Reset();
 	SetComponentTickEnabled(false);
 }
 
 FVector UBladeWeaponTraceComponent::GetBladeCenter() const
 {
-	if (!ensure(WeaponMesh)) return GetOwner()->GetActorLocation();
+	if (!WeaponMesh) return GetOwner()->GetActorLocation();
 
 	const FVector Start = WeaponMesh->GetSocketLocation(TraceStartSocketName);
 	const FVector End = WeaponMesh->GetSocketLocation(TraceEndSocketName);
