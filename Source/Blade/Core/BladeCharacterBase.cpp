@@ -54,6 +54,11 @@ void ABladeCharacterBase::PossessedBy(AController* NewController)
 	}
 }
 
+AActor* ABladeCharacterBase::GetCombatTarget() const
+{
+	return nullptr;
+}
+
 void ABladeCharacterBase::StartHitStop(float Duration)
 {
 	CustomTimeDilation = HitStopTimeDilation;
@@ -63,11 +68,6 @@ void ABladeCharacterBase::StartHitStop(float Duration)
 void ABladeCharacterBase::EndHitStop()
 {
 	CustomTimeDilation = 1.0f;
-}
-
-AActor* ABladeCharacterBase::GetCombatTarget() const
-{
-	return nullptr;
 }
 
 void ABladeCharacterBase::OnMoveSpeedChanged(const FOnAttributeChangeData& Data)

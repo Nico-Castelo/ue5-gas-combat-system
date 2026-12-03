@@ -6,13 +6,13 @@
 #include "GameFramework/Character.h"
 #include "BladeCharacterBase.generated.h"
 
-class UMotionWarpingComponent;
-class UGameplayEffect;
-struct FOnAttributeChangeData;
+class UAbilitySystemComponent;
+class UBladeAttributeSet;
 class UBladeWeaponTraceComponent;
 class UGameplayAbility;
-class UBladeAttributeSet;
-class UAbilitySystemComponent;
+class UGameplayEffect;
+class UMotionWarpingComponent;
+struct FOnAttributeChangeData;
 
 UCLASS(Abstract)
 class BLADE_API ABladeCharacterBase : public ACharacter, public IAbilitySystemInterface
@@ -27,16 +27,16 @@ public:
 	
 	virtual void PossessedBy(AController* NewController) override;
 	
-	void StartHitStop(float Duration);
-	
 	/** The lock-on target for the player, the AI focus for enemies. Null when there is none */
 	virtual AActor* GetCombatTarget() const;
+	
+	void StartHitStop(float Duration);
+	
+	UStaticMeshComponent* GetWeaponMesh() { return WeaponMesh; }
 	
 protected:
 	
 	void EndHitStop();
-	
-	FTimerHandle HitStopTimerHandle;
 	
 	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
 	
@@ -45,17 +45,11 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Ability System")
 	TObjectPtr<UAbilitySystemComponent> ASC;
 	
-	UPROPERTY(VisibleAnywhere, Category = "Motion Warping")
-	TObjectPtr<UMotionWarpingComponent> MotionWarpingComp;
-	
 	UPROPERTY(VisibleAnywhere, Category = "Ability System")
 	TObjectPtr<UBladeAttributeSet> AttributeSet;
 	
-	UPROPERTY(EditDefaultsOnly, Category = "Ability System")
-	TArray<TSubclassOf<UGameplayAbility>> DefaultAbilities;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Ability System")
-	TArray<TSubclassOf<UGameplayEffect>> DefaultAttributeEffects;
+	UPROPERTY(VisibleAnywhere, Category = "Motion Warping")
+	TObjectPtr<UMotionWarpingComponent> MotionWarpingComp;
 	
 	UPROPERTY(VisibleAnywhere, Category = "Combat")
 	TObjectPtr<UStaticMeshComponent> WeaponMesh;
@@ -63,10 +57,14 @@ protected:
 	UPROPERTY(VisibleAnywhere, Category = "Combat")
 	TObjectPtr<UBladeWeaponTraceComponent> TraceComponent;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Ability System")
+	TArray<TSubclassOf<UGameplayAbility>> DefaultAbilities;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Ability System")
+	TArray<TSubclassOf<UGameplayEffect>> DefaultAttributeEffects;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Hit Stop", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float HitStopTimeDilation = 0.05f;
 	
-public:
-	
-	UStaticMeshComponent* GetWeaponMesh() { return WeaponMesh; }
+	FTimerHandle HitStopTimerHandle;
 };
