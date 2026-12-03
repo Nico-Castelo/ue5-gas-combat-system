@@ -7,6 +7,7 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Evade, "Ability.Evade");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_HitReact, "Ability.HitReact");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Block, "Ability.Block");
+	UE_DEFINE_GAMEPLAY_TAG(Ability_Deflect, "Ability.Deflect");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Sprint, "Ability.Sprint");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Death, "Ability.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_PostureBreak, "Ability.PostureBreak");

@@ -5,6 +5,10 @@
 
 UBladeGameplayAbility_Deflect::UBladeGameplayAbility_Deflect()
 {
+	FGameplayTagContainer Tags;
+	Tags.AddTag(BladeGameplayTags::Ability_Deflect);
+	SetAssetTags(Tags);
+	
 	FAbilityTriggerData TriggerData;
 	TriggerData.TriggerTag = BladeGameplayTags::Event_Input_BlockPressed;
 	TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
