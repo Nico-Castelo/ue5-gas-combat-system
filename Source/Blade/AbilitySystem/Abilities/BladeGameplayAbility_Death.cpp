@@ -23,18 +23,25 @@ void UBladeGameplayAbility_Death::ActivateAbility(const FGameplayAbilitySpecHand
 	const FGameplayEventData* TriggerEventData)
 {
 	Super::ActivateAbility(Handle, ActorInfo, ActivationInfo, TriggerEventData);
-	
+
+	if (!ensureMsgf(DeathMontage, TEXT("%s: DeathMontage is not set"), *GetNameSafe(this)) ||
+		!ensureMsgf(DeathGameplayEffect, TEXT("%s: DeathGameplayEffect is not set"), *GetNameSafe(this)))
+	{
+		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
+		return;
+	}
+
 	if (!CommitAbility(Handle, ActorInfo, ActivationInfo))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
-	
+
 	PlayMontageAndEndOnCompletion(DeathMontage);
-	
+
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
-	if (!ASC || !ensure(DeathGameplayEffect)) return;
-	
+	if (!ASC) return;
+
 	FGameplayEffectSpecHandle DeathGameplayEffectSpecHandle = MakeOutgoingGameplayEffectSpec(DeathGameplayEffect);
 	if ( !DeathGameplayEffectSpecHandle.IsValid() ) return;
 	
