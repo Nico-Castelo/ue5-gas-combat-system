@@ -8,14 +8,14 @@ UBladeGameplayAbility_Deflect::UBladeGameplayAbility_Deflect()
 	FGameplayTagContainer Tags;
 	Tags.AddTag(BladeGameplayTags::Ability_Deflect);
 	SetAssetTags(Tags);
-	
+
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
+
 	FAbilityTriggerData TriggerData;
 	TriggerData.TriggerTag = BladeGameplayTags::Event_Input_BlockPressed;
 	TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
 	AbilityTriggers.Add(TriggerData);
-
-	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
-	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
 }
 
 void UBladeGameplayAbility_Deflect::ActivateAbility(const FGameplayAbilitySpecHandle Handle,

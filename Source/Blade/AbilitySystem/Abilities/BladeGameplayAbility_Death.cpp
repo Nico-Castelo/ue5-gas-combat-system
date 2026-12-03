@@ -8,14 +8,14 @@ UBladeGameplayAbility_Death::UBladeGameplayAbility_Death()
 	FGameplayTagContainer Tags;
 	Tags.AddTag(BladeGameplayTags::Ability_Death);
 	SetAssetTags(Tags);
-	
+
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability);
+	BlockAbilitiesWithTag.AddTag(BladeGameplayTags::Ability);
+
 	FAbilityTriggerData TriggerData;
 	TriggerData.TriggerTag = BladeGameplayTags::Event_Combat_Death;
 	TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
 	AbilityTriggers.Add(TriggerData);
-	
-	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability);
-	BlockAbilitiesWithTag.AddTag(BladeGameplayTags::Ability);
 }
 
 void UBladeGameplayAbility_Death::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
