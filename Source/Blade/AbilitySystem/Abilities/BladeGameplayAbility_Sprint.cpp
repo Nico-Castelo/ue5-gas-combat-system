@@ -10,9 +10,14 @@ UBladeGameplayAbility_Sprint::UBladeGameplayAbility_Sprint()
 	SetAssetTags(Tags);
 	
 	ActivationOwnedTags.AddTag(BladeGameplayTags::State_Sprinting);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Attacking_Committed);
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Blocking);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Evading);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_HitReacting);
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
+	
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Attack);
 }
 
 void UBladeGameplayAbility_Sprint::ActivateAbility(const FGameplayAbilitySpecHandle Handle,

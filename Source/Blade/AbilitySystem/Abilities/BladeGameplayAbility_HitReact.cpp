@@ -19,6 +19,7 @@ UBladeGameplayAbility_HitReact::UBladeGameplayAbility_HitReact()
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Attack);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Evade);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_PostureBreak);
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
 
 	FAbilityTriggerData TriggerData;
 	TriggerData.TriggerTag = BladeGameplayTags::Event_Combat_HitReceived;

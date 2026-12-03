@@ -39,6 +39,7 @@ UBladeGameplayAbility_Attack::UBladeGameplayAbility_Attack()
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
 	
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Block);
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
 }
 
 void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,

@@ -25,6 +25,7 @@ UBladeGameplayAbility_Evade::UBladeGameplayAbility_Evade()
 	
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Block);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Attack);
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
 }
 
 void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
