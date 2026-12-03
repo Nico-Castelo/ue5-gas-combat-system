@@ -2,8 +2,8 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
+#include "BladeBlackboardKeys.h"
 #include "BladeGameplayTags.h"
-#include "BladeGameTypes.h"
 #include "BehaviorTree/BlackboardComponent.h"
 
 UBladeBTService_CheckTargetState::UBladeBTService_CheckTargetState()

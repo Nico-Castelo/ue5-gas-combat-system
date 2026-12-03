@@ -1,7 +1,7 @@
 #include "BladeBTService_CheckRange.h"
 
 #include "AIController.h"
-#include "BladeGameTypes.h"
+#include "BladeBlackboardKeys.h"
 #include "BehaviorTree/BlackboardComponent.h"
 
 UBladeBTService_CheckRange::UBladeBTService_CheckRange()
