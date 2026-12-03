@@ -118,7 +118,6 @@ void ABladePlayerCharacter::Attack()
 		Payload.Instigator = this;
 		
 		ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_ComboQueued, &Payload);
-		
 		return;
 	}
 	

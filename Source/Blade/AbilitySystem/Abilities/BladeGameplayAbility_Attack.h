@@ -99,11 +99,11 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	FName WarpTargetName = TEXT("CombatTarget");
 	
-	/** Distance from the target where the attack stops */
+	/* Distance from the target where the attack stops */
 	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
 	float AttackStopDistance = 100.0f;
 	
-	/** Targets farther than this are not chased */
+	/* Targets farther than this are not chased */
 	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
 	float MaxWarpDistance = 400.0f;
 	
