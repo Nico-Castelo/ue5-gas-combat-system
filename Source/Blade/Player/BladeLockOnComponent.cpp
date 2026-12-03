@@ -16,19 +16,6 @@ UBladeLockOnComponent::UBladeLockOnComponent()
 	PrimaryComponentTick.bStartWithTickEnabled = false;
 }
 
-void UBladeLockOnComponent::ToggleLockOn()
-{
-	if (CurrentTarget.IsValid())
-	{
-		ClearTarget();
-		return;
-	}
-
-	if (!UBladeGameplayStatics::IsAlive(GetOwner())) return;
-
-	FindBestTarget();
-}
-
 void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
                                           FActorComponentTickFunction* ThisTickFunction)
 {
@@ -41,6 +28,19 @@ void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 	}
 
 	RotateCameraTowardsTarget(DeltaTime);
+}
+
+void UBladeLockOnComponent::ToggleLockOn()
+{
+	if (CurrentTarget.IsValid())
+	{
+		ClearTarget();
+		return;
+	}
+
+	if (!UBladeGameplayStatics::IsAlive(GetOwner())) return;
+
+	FindBestTarget();
 }
 
 void UBladeLockOnComponent::RotateCameraTowardsTarget(float DeltaTime) const

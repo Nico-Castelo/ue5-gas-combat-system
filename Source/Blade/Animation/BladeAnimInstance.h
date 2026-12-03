@@ -4,8 +4,8 @@
 #include "Animation/AnimInstance.h"
 #include "BladeAnimInstance.generated.h"
 
-class UAbilitySystemComponent;
 class ACharacter;
+class UAbilitySystemComponent;
 class UCharacterMovementComponent;
 
 UCLASS()

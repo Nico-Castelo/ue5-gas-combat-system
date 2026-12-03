@@ -4,8 +4,8 @@
 #include "Runtime/AIModule/Classes/AIController.h"
 #include "BladeAIController.generated.h"
 
-struct FGameplayTag;
 class UBehaviorTree;
+struct FGameplayTag;
 
 UCLASS()
 class BLADE_API ABladeAIController : public AAIController

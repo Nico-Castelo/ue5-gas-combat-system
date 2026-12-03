@@ -6,9 +6,9 @@
 #include "BladeAttributeBarWidget.generated.h"
 
 
-struct FOnAttributeChangeData;
-class UProgressBar;
 class UAbilitySystemComponent;
+class UProgressBar;
+struct FOnAttributeChangeData;
 
 UCLASS(Abstract)
 class BLADE_API UBladeAttributeBarWidget : public UUserWidget

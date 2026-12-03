@@ -14,26 +14,26 @@ public:
 
 	UBladeLockOnComponent();
 
-	void ToggleLockOn();
-
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType,
 	                           FActorComponentTickFunction* ThisTickFunction) override;
 
+	void ToggleLockOn();
+
+	AActor* GetCurrentTarget() const { return CurrentTarget.Get(); }
+
 protected:
 
+	void RotateCameraTowardsTarget(float DeltaTime) const;
+
 	void FindBestTarget();
-	
+
 	void ClearTarget();
 
-	void RotateCameraTowardsTarget(float DeltaTime) const;
-	
 	UPROPERTY(EditDefaultsOnly, Category= "Lock")
 	float PitchOffset = -15.0f;
-	
+
 	UPROPERTY(EditDefaultsOnly, Category= "Lock")
 	float RotationSpeed = 10.0f;
-
-	TWeakObjectPtr<AActor> CurrentTarget;
 
 	UPROPERTY(EditDefaultsOnly, Category = "Lock")
 	float TargetRadius = 1000.0f;
@@ -41,8 +41,6 @@ protected:
 	/** Targets less aligned than this with the camera can't be locked. 0.3 is about 72 degrees to each side */
 	UPROPERTY(EditDefaultsOnly, Category = "Lock", meta = (ClampMin = "-1.0", ClampMax = "1.0"))
 	float MinTargetDot = 0.3f;
-	
-public:
-	
-	AActor* GetCurrentTarget() const { return CurrentTarget.Get(); }
+
+	TWeakObjectPtr<AActor> CurrentTarget;
 };
