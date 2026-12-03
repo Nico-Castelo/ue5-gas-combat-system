@@ -1,8 +1,8 @@
 #include "BladeGameplayAbility_Evade.h"
 
 #include "AbilitySystemComponent.h"
-#include "Blade.h"
 #include "BladeGameplayTags.h"
+#include "BladeLogChannels.h"
 #include "KismetAnimationLibrary.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "Animation/AnimInstance.h"
@@ -78,7 +78,7 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 
 	PlayMontageAndEndOnCompletion(MontageToPlay);
 
-	UE_LOG(LogGame, Verbose, TEXT("Evade activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
+	UE_LOG(LogBlade, Verbose, TEXT("Evade activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
 
 void UBladeGameplayAbility_Evade::OnRecoveryStarted(FGameplayEventData Payload)

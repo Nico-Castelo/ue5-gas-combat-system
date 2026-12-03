@@ -1,8 +1,8 @@
 #include "BladeGameplayAbility_HitReact.h"
 
 #include "AbilitySystemComponent.h"
-#include "Blade.h"
 #include "BladeGameplayTags.h"
+#include "BladeLogChannels.h"
 #include "Animation/AnimMontage.h"
 
 UBladeGameplayAbility_HitReact::UBladeGameplayAbility_HitReact()
@@ -57,7 +57,7 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 
 	PlayMontageAndEndOnCompletion(HitReactMontage, Section);
 
-	UE_LOG(LogGame, Verbose, TEXT("HitReact: %s on %s from %s"),
+	UE_LOG(LogBlade, Verbose, TEXT("HitReact: %s on %s from %s"),
 		*Section.ToString(), *GetNameSafe(GetAvatarActorFromActorInfo()), *GetNameSafe(TriggerEventData->Instigator));
 }
 

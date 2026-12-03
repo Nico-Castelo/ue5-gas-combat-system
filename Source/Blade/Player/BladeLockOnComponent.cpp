@@ -2,7 +2,7 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
-#include "Blade.h"
+#include "BladeCollisionChannels.h"
 #include "BladeGameplayTags.h"
 #include "BladePlayerCharacter.h"
 #include "Core/BladeGameplayStatics.h"

@@ -2,8 +2,8 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
-#include "Blade.h"
 #include "BladeGameplayTags.h"
+#include "BladeLogChannels.h"
 #include "MotionWarpingComponent.h"
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
@@ -67,7 +67,7 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 	const FName StartSection = ComboSections.IsValidIndex(0) ? ComboSections[0] : NAME_None;
 	PlayMontageAndEndOnCompletion(AttackMontage, StartSection);
 
-	UE_LOG(LogGame, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
+	UE_LOG(LogBlade, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
 
 void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle Handle,
@@ -378,7 +378,7 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
 	PlayHitFeedback(HitResult, *TargetASC, Payload.ContextHandle);
 	
-	UE_LOG(LogGame, Log, TEXT("Hit resolved [%s]: %s -> %s | Attacker Posture %.0f | Defender Health %.0f, Posture %.0f"),
+	UE_LOG(LogBlade, Log, TEXT("Hit resolved [%s]: %s -> %s | Attacker Posture %.0f | Defender Health %.0f, Posture %.0f"),
 		HitResultToString(HitResult),
 		*GetNameSafe(GetAvatarActorFromActorInfo()), *GetNameSafe(Payload.Target),
 		SourceASC->GetNumericAttribute(UBladeAttributeSet::GetPostureAttribute()),

@@ -2,8 +2,8 @@
 
 #include "AbilitySystemComponent.h"
 #include "AbilitySystemGlobals.h"
-#include "Blade.h"
 #include "BladeCharacterBase.h"
+#include "BladeCollisionChannels.h"
 #include "BladeGameplayTags.h"
 #include "Abilities/GameplayAbilityTypes.h"
 #include "HAL/IConsoleManager.h"
