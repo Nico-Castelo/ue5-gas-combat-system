@@ -43,7 +43,7 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 	const FName Section = DirectionSectionName(Direction);
 
 	if (!ensureMsgf(HitReactMontage, TEXT("%s: HitReactMontage is not set"), *GetNameSafe(this)) ||
-		!ensureMsgf(HitReactMontage->IsValidSectionName(Section), TEXT("%s has no section named %s"), *GetNameSafe(HitReactMontage), *Section.ToString()))
+		!ensureMsgf(HitReactMontage->IsValidSectionName(Section), TEXT("%s: %s has no section named %s"), *GetNameSafe(this), *GetNameSafe(HitReactMontage), *Section.ToString()))
 	{
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;

@@ -65,7 +65,7 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 				}
 				else
 				{
-					ensureMsgf(false, TEXT("DirectionalEvadeMontages: Invalid index %d"), DirectionIndex);
+					ensureMsgf(false, TEXT("%s: DirectionalEvadeMontages has no montage at index %d"), *GetNameSafe(this), DirectionIndex);
 				}
 			}
 		}

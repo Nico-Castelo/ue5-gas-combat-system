@@ -30,7 +30,7 @@ float UBladeMMC_PostureRegen::CalculateBaseMagnitude_Implementation(const FGamep
 	
 	GetCapturedAttributeMagnitude(MaxHealthDefinition, Spec, EvaluationParameters, MaxHealthDefMagnitude);
 	
-	if (!ensureMsgf((MaxHealthDefMagnitude > 0.0f), TEXT("PostureRegen MMC: MaxHealth <= 0")))
+	if (!ensureMsgf((MaxHealthDefMagnitude > 0.0f), TEXT("%s: captured MaxHealth is not above 0"), *GetNameSafe(this)))
 	{
 		return 0.0f;
 	}

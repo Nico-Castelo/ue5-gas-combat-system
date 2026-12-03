@@ -101,7 +101,7 @@ bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
 
 	for (const FName SectionName : ComboSections)
 	{
-		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("Invalid section name %s in AttackMontage for %s"), *SectionName.ToString(), *GetNameSafe(AttackMontage)))
+		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("%s: %s has no section named %s"), *GetNameSafe(this), *GetNameSafe(AttackMontage), *SectionName.ToString()))
 		{
 			return false;
 		}
