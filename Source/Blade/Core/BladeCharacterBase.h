@@ -32,13 +32,9 @@ public:
 	
 	void StartHitStop(float Duration);
 	
-	UStaticMeshComponent* GetWeaponMesh() { return WeaponMesh; }
+	UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 	
 protected:
-	
-	void EndHitStop();
-	
-	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
 	
 	virtual void Death(const FGameplayTag Tag, int32 NewCount);
 	
@@ -65,6 +61,12 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Combat|Hit Stop", meta = (ClampMin = "0.0", ClampMax = "1.0"))
 	float HitStopTimeDilation = 0.05f;
+	
+private:
+	
+	void EndHitStop();
+	
+	void OnMoveSpeedChanged(const FOnAttributeChangeData& Data);
 	
 	FTimerHandle HitStopTimerHandle;
 };

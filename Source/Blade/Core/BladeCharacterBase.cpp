@@ -65,16 +65,6 @@ void ABladeCharacterBase::StartHitStop(float Duration)
 	GetWorldTimerManager().SetTimer(HitStopTimerHandle, this, &ABladeCharacterBase::EndHitStop, Duration, false);
 }
 
-void ABladeCharacterBase::EndHitStop()
-{
-	CustomTimeDilation = 1.0f;
-}
-
-void ABladeCharacterBase::OnMoveSpeedChanged(const FOnAttributeChangeData& Data)
-{
-	GetCharacterMovement()->MaxWalkSpeed = Data.NewValue;
-}
-
 void ABladeCharacterBase::Death(const FGameplayTag Tag, int32 NewCount)
 {
 	if (NewCount == 0) return;
@@ -85,4 +75,14 @@ void ABladeCharacterBase::Death(const FGameplayTag Tag, int32 NewCount)
 	
 	OwningController->SetIgnoreMoveInput(true);
 	GetCapsuleComponent()->SetCollisionResponseToChannel(ECC_Pawn, ECR_Ignore);
+}
+
+void ABladeCharacterBase::EndHitStop()
+{
+	CustomTimeDilation = 1.0f;
+}
+
+void ABladeCharacterBase::OnMoveSpeedChanged(const FOnAttributeChangeData& Data)
+{
+	GetCharacterMovement()->MaxWalkSpeed = Data.NewValue;
 }
