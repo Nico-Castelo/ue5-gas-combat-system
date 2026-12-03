@@ -9,6 +9,8 @@ UBladeGameplayAbility_Deflect::UBladeGameplayAbility_Deflect()
 	Tags.AddTag(BladeGameplayTags::Ability_Deflect);
 	SetAssetTags(Tags);
 
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Evading);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_HitReacting);
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
 
