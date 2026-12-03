@@ -44,7 +44,6 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 	UAnimMontage* MontageToPlay = EvadeMontage;
 	if (ASC && ASC->HasMatchingGameplayTag(BladeGameplayTags::State_LockedOn))
 	{
-		
 		const AActor* Avatar = GetAvatarActorFromActorInfo();
 		
 		const UCharacterMovementComponent* CharacterMovementComponent = Cast<UCharacterMovementComponent>(ActorInfo->MovementComponent.Get());
@@ -76,6 +75,13 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 		this, BladeGameplayTags::Event_Montage_Recover, nullptr, true);
 	WaitRecover->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Evade::OnRecoveryStarted);
 	WaitRecover->ReadyForActivation();
+	
+	if (MontageToPlay && Rate > 0.0f)
+	{
+		FGameplayCueParameters CueParameters;
+		CueParameters.RawMagnitude = MontageToPlay->GetPlayLength() / Rate;
+		K2_AddGameplayCueWithParams(BladeGameplayTags::GameplayCue_Combat_Evade, CueParameters);
+	}	
 
 	PlayMontageAndEndOnCompletion(MontageToPlay);
 

@@ -44,4 +44,5 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Deflect, "GameplayCue.Combat.Deflect");
 	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Block, "GameplayCue.Combat.Block");
 	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Hit, "GameplayCue.Combat.Hit");
+	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Evade, "GameplayCue.Combat.Evade");
 }
