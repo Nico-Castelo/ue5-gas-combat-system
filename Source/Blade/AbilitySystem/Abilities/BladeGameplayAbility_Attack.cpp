@@ -70,21 +70,6 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 	UE_LOG(LogGame, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
 
-bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
-{
-	if (!ensureMsgf(AttackMontage, TEXT("%s: AttackMontage is not set"), *GetNameSafe(this))) return false;
-
-	for (const FName SectionName : ComboSections)
-	{
-		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("Invalid section name %s in AttackMontage for %s"), *SectionName.ToString(), *GetNameSafe(AttackMontage)))
-		{
-			return false;
-		}
-	}
-
-	return true;
-}
-
 void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle Handle,
 	const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo,
 	bool bReplicateEndAbility, bool bWasCancelled)
@@ -108,6 +93,21 @@ void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle H
 	}
 	
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
+}
+
+bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
+{
+	if (!ensureMsgf(AttackMontage, TEXT("%s: AttackMontage is not set"), *GetNameSafe(this))) return false;
+
+	for (const FName SectionName : ComboSections)
+	{
+		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("Invalid section name %s in AttackMontage for %s"), *SectionName.ToString(), *GetNameSafe(AttackMontage)))
+		{
+			return false;
+		}
+	}
+
+	return true;
 }
 
 void UBladeGameplayAbility_Attack::ListenForAttackEvents()
