@@ -15,6 +15,7 @@ UBladeGameplayAbility_Deflect::UBladeGameplayAbility_Deflect()
 	AbilityTriggers.Add(TriggerData);
 
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_PostureBroken);
+	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
 }
 
 void UBladeGameplayAbility_Deflect::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
