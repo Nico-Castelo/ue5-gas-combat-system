@@ -5,7 +5,7 @@
 #include "BladeLockOnComponent.generated.h"
 
 
-UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent))
+UCLASS(ClassGroup=(Custom), meta=(BlueprintSpawnableComponent), HideCategories=(Tags, Cooking, Navigation, AssetUserData, Activation, "Components|Activation"))
 class BLADE_API UBladeLockOnComponent : public UActorComponent
 {
 	GENERATED_BODY()
