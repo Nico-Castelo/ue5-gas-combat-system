@@ -26,21 +26,6 @@ AActor* ABladeEnemyCharacter::GetCombatTarget() const
 	return AI ? AI->GetFocusActor() : nullptr;
 }
 
-void ABladeEnemyCharacter::OnHitReceived(const FGameplayEventData* Payload)
-{
-	if (BarsWidget) return;
-
-	if (!ensureMsgf(BarsWidgetClass, TEXT("%s: BarsWidgetClass is not set"), *GetNameSafe(this))) return;
-
-	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
-	if (!PC) return;
-
-	BarsWidget = CreateWidget<UBladeEnemyBarsWidget>(PC, BarsWidgetClass);
-	BarsWidget->SetTargetActor(this);
-	BarsWidget->SetAbilitySystemComponent(ASC);
-	BarsWidget->AddToMainCanvas();
-}
-
 void ABladeEnemyCharacter::Death(const FGameplayTag Tag, int32 NewCount)
 {
 	Super::Death(Tag, NewCount);
@@ -54,4 +39,19 @@ void ABladeEnemyCharacter::Death(const FGameplayTag Tag, int32 NewCount)
 	}
 	
 	SetLifeSpan(5.0f);
+}
+
+void ABladeEnemyCharacter::OnHitReceived(const FGameplayEventData* Payload)
+{
+	if (BarsWidget) return;
+
+	if (!ensureMsgf(BarsWidgetClass, TEXT("%s: BarsWidgetClass is not set"), *GetNameSafe(this))) return;
+
+	APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+	if (!PC) return;
+
+	BarsWidget = CreateWidget<UBladeEnemyBarsWidget>(PC, BarsWidgetClass);
+	BarsWidget->SetTargetActor(this);
+	BarsWidget->SetAbilitySystemComponent(ASC);
+	BarsWidget->AddToMainCanvas();
 }

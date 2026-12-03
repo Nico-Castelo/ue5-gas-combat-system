@@ -5,10 +5,10 @@
 #include "BladePlayerCharacter.generated.h"
 
 class UBladeLockOnComponent;
-struct FInputActionValue;
+class UCameraComponent;
 class UInputAction;
 class USpringArmComponent;
-class UCameraComponent;
+struct FInputActionValue;
 
 UCLASS()
 class BLADE_API ABladePlayerCharacter : public ABladeCharacterBase
@@ -51,6 +51,15 @@ protected:
 	
 	void LockOn();
 	
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UCameraComponent> CameraComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<USpringArmComponent> SpringArmComponent;
+	
+	UPROPERTY(VisibleAnywhere, Category = "Components")
+	TObjectPtr<UBladeLockOnComponent> LockOnComponent;
+	
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> Input_Move;
 	
@@ -74,13 +83,4 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Input")
 	TObjectPtr<UInputAction> Input_LockOn;
-	
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UCameraComponent> CameraComponent;
-	
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<USpringArmComponent> SpringArmComponent;
-	
-	UPROPERTY(VisibleAnywhere, Category = "Components")
-	TObjectPtr<UBladeLockOnComponent> LockOnComponent;
 };

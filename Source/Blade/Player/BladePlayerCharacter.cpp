@@ -63,6 +63,11 @@ void ABladePlayerCharacter::PossessedBy(AController* NewController)
 	UpdateRotationMode();
 }
 
+AActor* ABladePlayerCharacter::GetCombatTarget() const
+{
+	return LockOnComponent ? LockOnComponent->GetCurrentTarget() : nullptr;
+}
+
 void ABladePlayerCharacter::UpdateRotationMode()
 {
 	const bool bWantsStrafe = ASC->HasMatchingGameplayTag(BladeGameplayTags::State_LockedOn)
@@ -120,6 +125,14 @@ void ABladePlayerCharacter::Attack()
 	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Attack));
 }
 
+void ABladePlayerCharacter::BlockPressed()
+{
+	FGameplayEventData Payload;
+	Payload.Instigator = this;
+	
+	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed, &Payload);
+}
+
 void ABladePlayerCharacter::BlockStart()
 {
 	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Block));
@@ -150,17 +163,4 @@ void ABladePlayerCharacter::SprintEnd()
 void ABladePlayerCharacter::LockOn()
 {
 	LockOnComponent->ToggleLockOn();
-}
-
-void ABladePlayerCharacter::BlockPressed()
-{
-	FGameplayEventData Payload;
-	Payload.Instigator = this;
-	
-	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed, &Payload);
-}
-
-AActor* ABladePlayerCharacter::GetCombatTarget() const
-{
-	return LockOnComponent ? LockOnComponent->GetCurrentTarget() : nullptr;
 }
