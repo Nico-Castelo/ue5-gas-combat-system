@@ -39,6 +39,8 @@ protected:
 
 	EBladeHitResult DetermineHitResult(const UAbilitySystemComponent& TargetASC) const;
 	
+	bool IsFacingAttacker(const AActor& Defender, const AActor& Attacker) const;
+	
 	void ApplyHitEffects(EBladeHitResult HitResult, UAbilitySystemComponent& SourceASC, UAbilitySystemComponent& TargetASC) const;
 
 	void PlayHitFeedback(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const FGameplayEffectContextHandle& Context) const;
@@ -86,6 +88,9 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	TSubclassOf<UGameplayEffect> DeflectPostureDamageEffect;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Attack")
+	float BlockMinDot = 0.2f;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	float CleanHitStopDuration = 0.06f;

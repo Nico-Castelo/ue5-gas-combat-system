@@ -213,11 +213,25 @@ void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
 
 EBladeHitResult UBladeGameplayAbility_Attack::DetermineHitResult(const UAbilitySystemComponent& TargetASC) const
 {
-	if (!TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Blocking)) return EBladeHitResult::Clean;
+	const AActor* Defender = TargetASC.GetAvatarActor();
+	const AActor* Attacker = GetAvatarActorFromActorInfo();
+	
+	if (!IsValid(Defender) || !IsValid(Attacker)) return EBladeHitResult::Clean;
+	
+	if (!TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Blocking) || !IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clean;
 	
 	if (TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_DeflectWindow)) return EBladeHitResult::Deflected;
 	
 	return EBladeHitResult::Blocked;
+}
+
+bool UBladeGameplayAbility_Attack::IsFacingAttacker(const AActor& Defender, const AActor& Attacker) const
+{
+	const FVector Direction = (Attacker.GetActorLocation() - Defender.GetActorLocation()).GetSafeNormal2D();
+	const FVector Forward = Defender.GetActorForwardVector().GetSafeNormal2D();
+	
+	const float Dot = FVector::DotProduct(Forward, Direction);
+	return Dot >= BlockMinDot;
 }
 
 void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UAbilitySystemComponent& SourceASC,
