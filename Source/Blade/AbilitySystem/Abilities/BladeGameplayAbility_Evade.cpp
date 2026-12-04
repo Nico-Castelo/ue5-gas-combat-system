@@ -50,12 +50,10 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 		if (Avatar && CharacterMovementComponent)
 		{
 			const FVector MoveInput = CharacterMovementComponent->GetPendingInputVector();
-			
-			float EvadeAngle = 0.0f;
-			
+
 			if (!MoveInput.IsNearlyZero())
 			{
-				EvadeAngle = UKismetAnimationLibrary::CalculateDirection(MoveInput, Avatar->GetActorRotation());
+				const float EvadeAngle = UKismetAnimationLibrary::CalculateDirection(MoveInput, Avatar->GetActorRotation());
 				
 				const int32 DirectionIndex = (FMath::RoundToInt(EvadeAngle / 45.0f) + 8) % 8;
 				
