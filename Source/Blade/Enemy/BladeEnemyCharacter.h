@@ -5,6 +5,7 @@
 #include "BladeEnemyCharacter.generated.h"
 
 class UBladeEnemyBarsWidget;
+class UBladeFollowActorWidget;
 struct FGameplayEventData;
 
 UCLASS()
@@ -26,9 +27,17 @@ protected:
 	
 	void OnHitReceived(const FGameplayEventData* Payload);
 
+	void OnPostureBrokenChanged(const FGameplayTag Tag, int32 NewCount);
+
 	UPROPERTY(EditDefaultsOnly, Category = "UI")
 	TSubclassOf<UBladeEnemyBarsWidget> BarsWidgetClass;
 
+	UPROPERTY(EditDefaultsOnly, Category = "UI")
+	TSubclassOf<UBladeFollowActorWidget> ExecutionMarkerClass;
+
 	UPROPERTY(Transient)
 	TObjectPtr<UBladeEnemyBarsWidget> BarsWidget;
+
+	UPROPERTY(Transient)
+	TObjectPtr<UBladeFollowActorWidget> ExecutionMarker;
 };

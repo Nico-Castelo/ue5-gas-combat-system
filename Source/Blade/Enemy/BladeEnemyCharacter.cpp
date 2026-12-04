@@ -5,6 +5,7 @@
 #include "BladeGameplayTags.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/BladeEnemyBarsWidget.h"
+#include "UI/BladeFollowActorWidget.h"
 
 ABladeEnemyCharacter::ABladeEnemyCharacter()
 {
@@ -17,6 +18,8 @@ void ABladeEnemyCharacter::BeginPlay()
 
 	ASC->GenericGameplayEventCallbacks.FindOrAdd(BladeGameplayTags::Event_Combat_HitReceived)
 		.AddUObject(this, &ABladeEnemyCharacter::OnHitReceived);
+	
+	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_PostureBroken).AddUObject(this, &ABladeEnemyCharacter::OnPostureBrokenChanged);
 }
 
 AActor* ABladeEnemyCharacter::GetCombatTarget() const
@@ -54,4 +57,24 @@ void ABladeEnemyCharacter::OnHitReceived(const FGameplayEventData* Payload)
 	BarsWidget->SetTargetActor(this);
 	BarsWidget->SetAbilitySystemComponent(ASC);
 	BarsWidget->AddToMainCanvas();
+}
+
+void ABladeEnemyCharacter::OnPostureBrokenChanged(const FGameplayTag Tag, int32 NewCount)
+{
+	if (NewCount > 0)
+	{
+		if (!ensureMsgf(ExecutionMarkerClass, TEXT("%s: ExecutionMarkerClass is not set"), *GetNameSafe(this))) return;
+
+		APlayerController* PC = UGameplayStatics::GetPlayerController(this, 0);
+		if (!PC) return;
+
+		ExecutionMarker = CreateWidget<UBladeFollowActorWidget>(PC, ExecutionMarkerClass);
+		ExecutionMarker->SetTargetActor(this);
+		ExecutionMarker->AddToMainCanvas();
+	}
+	else if (ExecutionMarker)
+	{
+		ExecutionMarker->RemoveFromParent();
+		ExecutionMarker = nullptr;
+	}
 }

@@ -3,35 +3,23 @@
 #include "Blueprint/WidgetLayoutLibrary.h"
 #include "Components/CanvasPanel.h"
 #include "Components/CanvasPanelSlot.h"
+#include "Components/SkeletalMeshComponent.h"
 #include "GameFramework/PlayerController.h"
 #include "Kismet/GameplayStatics.h"
 #include "UI/BladeHUD.h"
 #include "UI/BladeMainHUDWidget.h"
 
-void UBladeFollowActorWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+void UBladeFollowActorWidget::SetTargetActor(AActor* InActor)
 {
-	Super::NativeTick(MyGeometry, InDeltaTime);
+	TargetActor = InActor;
 	
-	const AActor* Actor = TargetActor.Get();
-	if (!Actor)
+	if (TargetSocketName != NAME_None && InActor)
 	{
-		RemoveFromParent();
-		return;
+		TargetMesh = InActor->FindComponentByClass<USkeletalMeshComponent>();
 	}
-	
-	const FVector WorldLocation = Actor->GetActorLocation() + WorldOffset;
-
-	FVector2D ScreenPosition;
-	const bool bOnScreen = UGameplayStatics::ProjectWorldToScreen(GetOwningPlayer(), WorldLocation, ScreenPosition);
-	
-	SetVisibility(bOnScreen ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
-	if (!bOnScreen) return;
-
-	ScreenPosition /= UWidgetLayoutLibrary::GetViewportScale(this);
-
-	if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(Slot))
+	else
 	{
-		CanvasSlot->SetPosition(ScreenPosition);
+		TargetMesh = nullptr;
 	}
 }
 
@@ -49,4 +37,33 @@ void UBladeFollowActorWidget::AddToMainCanvas()
 	UCanvasPanelSlot* PanelSlot = MainWidget->MainCanvas->AddChildToCanvas(this);
 	PanelSlot->SetAutoSize(true);
 	PanelSlot->SetAlignment(ScreenAlignment);
+}
+
+void UBladeFollowActorWidget::NativeTick(const FGeometry& MyGeometry, float InDeltaTime)
+{
+	Super::NativeTick(MyGeometry, InDeltaTime);
+	
+	const AActor* Actor = TargetActor.Get();
+	if (!Actor)
+	{
+		RemoveFromParent();
+		return;
+	}
+	
+	const USceneComponent* Mesh = TargetMesh.Get();
+	const FVector TargetLocation = Mesh ? Mesh->GetSocketLocation(TargetSocketName) : Actor->GetActorLocation();
+	const FVector WorldLocation = TargetLocation + WorldOffset;
+
+	FVector2D ScreenPosition;
+	const bool bOnScreen = UGameplayStatics::ProjectWorldToScreen(GetOwningPlayer(), WorldLocation, ScreenPosition);
+	
+	SetVisibility(bOnScreen ? ESlateVisibility::HitTestInvisible : ESlateVisibility::Collapsed);
+	if (!bOnScreen) return;
+
+	ScreenPosition /= UWidgetLayoutLibrary::GetViewportScale(this);
+
+	if (UCanvasPanelSlot* CanvasSlot = Cast<UCanvasPanelSlot>(Slot))
+	{
+		CanvasSlot->SetPosition(ScreenPosition);
+	}
 }
