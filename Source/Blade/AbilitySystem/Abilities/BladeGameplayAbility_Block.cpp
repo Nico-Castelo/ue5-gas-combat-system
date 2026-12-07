@@ -42,9 +42,14 @@ void UBladeGameplayAbility_Block::ActivateAbility(const FGameplayAbilitySpecHand
 	}
 	
 	UAbilityTask_WaitGameplayEvent* BlockHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Combat_HitReceived, nullptr, false);
+		this, BladeGameplayTags::Event_Combat_HitReceived_Blocked, nullptr, false);
 	BlockHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
 	BlockHitEvent->ReadyForActivation();
+	
+	UAbilityTask_WaitGameplayEvent* DeflectHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
+		this, BladeGameplayTags::Event_Combat_HitReceived_Deflected, nullptr, false);
+	DeflectHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
+	DeflectHitEvent->ReadyForActivation();
 }
 
 void UBladeGameplayAbility_Block::EndAbility(const FGameplayAbilitySpecHandle Handle,

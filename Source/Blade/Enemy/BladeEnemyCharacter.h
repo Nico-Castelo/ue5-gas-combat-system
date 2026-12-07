@@ -25,7 +25,7 @@ protected:
 
 	virtual void Death(const FGameplayTag Tag, int32 NewCount) override;
 	
-	void OnHitReceived(const FGameplayEventData* Payload);
+	void OnHitReceived(FGameplayTag EventTag, const FGameplayEventData* Payload);
 
 	void OnPostureBrokenChanged(const FGameplayTag Tag, int32 NewCount);
 

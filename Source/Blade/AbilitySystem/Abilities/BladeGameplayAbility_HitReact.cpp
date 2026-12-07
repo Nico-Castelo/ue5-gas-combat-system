@@ -14,15 +14,15 @@ UBladeGameplayAbility_HitReact::UBladeGameplayAbility_HitReact()
 	ActivationOwnedTags.AddTag(BladeGameplayTags::State_HitReacting);
 	
 	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Dead);
-	ActivationBlockedTags.AddTag(BladeGameplayTags::State_Blocking);
 
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Attack);
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Block);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Evade);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_PostureBreak);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
 
 	FAbilityTriggerData TriggerData;
-	TriggerData.TriggerTag = BladeGameplayTags::Event_Combat_HitReceived;
+	TriggerData.TriggerTag = BladeGameplayTags::Event_Combat_HitReceived_Clean;
 	TriggerData.TriggerSource = EGameplayAbilityTriggerSource::GameplayEvent;
 	bRetriggerInstancedAbility = true;
 	AbilityTriggers.Add(TriggerData);

@@ -16,9 +16,12 @@ namespace
 	{
 		switch (HitResult)
 		{
-		case EBladeHitResult::Clean:		return TEXT("Clean");
-		case EBladeHitResult::Blocked:		return TEXT("Block");
-		case EBladeHitResult::Deflected:	return TEXT("Deflect");
+		case EBladeHitResult::Clean:
+			return TEXT("Clean");
+		case EBladeHitResult::Blocked:
+			return TEXT("Block");
+		case EBladeHitResult::Deflected:
+			return TEXT("Deflect");
 		}
 		return TEXT("Unknown");
 	}
@@ -322,12 +325,26 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 	}
 }
 
-void UBladeGameplayAbility_Attack::NotifyHitReceived(UAbilitySystemComponent& TargetASC, const AActor* Target) const
+void UBladeGameplayAbility_Attack::NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const
 {
+	FGameplayTag EventTag;
+	switch (HitResult)
+	{
+	case EBladeHitResult::Clean:
+		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Clean;
+		break;
+	case EBladeHitResult::Blocked:
+		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Blocked;
+		break;
+	case EBladeHitResult::Deflected:
+		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Deflected;
+		break;
+	}
+
 	FGameplayEventData HitReceivedPayload;
 	HitReceivedPayload.Instigator = GetAvatarActorFromActorInfo();
 	HitReceivedPayload.Target = Target;
-	TargetASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_HitReceived, &HitReceivedPayload);
+	TargetASC.HandleGameplayEvent(EventTag, &HitReceivedPayload);
 }
 
 void UBladeGameplayAbility_Attack::OnRecoveryStarted(FGameplayEventData Payload)
@@ -389,7 +406,7 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
 	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
-	NotifyHitReceived(*TargetASC, Payload.Target);
+	NotifyHitReceived(HitResult, *TargetASC, Payload.Target);
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
 	PlayHitFeedback(HitResult, *TargetASC, Payload.ContextHandle);
 	

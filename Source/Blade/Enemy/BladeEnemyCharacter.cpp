@@ -16,8 +16,9 @@ void ABladeEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
-	ASC->GenericGameplayEventCallbacks.FindOrAdd(BladeGameplayTags::Event_Combat_HitReceived)
-		.AddUObject(this, &ABladeEnemyCharacter::OnHitReceived);
+	ASC->AddGameplayEventTagContainerDelegate(
+		FGameplayTagContainer(BladeGameplayTags::Event_Combat_HitReceived),
+		FGameplayEventTagMulticastDelegate::FDelegate::CreateUObject(this, &ABladeEnemyCharacter::OnHitReceived));
 	
 	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_PostureBroken).AddUObject(this, &ABladeEnemyCharacter::OnPostureBrokenChanged);
 }
@@ -44,7 +45,7 @@ void ABladeEnemyCharacter::Death(const FGameplayTag Tag, int32 NewCount)
 	SetLifeSpan(5.0f);
 }
 
-void ABladeEnemyCharacter::OnHitReceived(const FGameplayEventData* Payload)
+void ABladeEnemyCharacter::OnHitReceived(FGameplayTag EventTag, const FGameplayEventData* Payload)
 {
 	if (BarsWidget) return;
 

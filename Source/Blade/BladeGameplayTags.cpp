@@ -34,7 +34,10 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Montage_KnockdownLoop_Begin, "Event.Montage.KnockdownLoop.Begin", "Starts the knockdown for executions");
 	
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitDealt, "Event.Combat.HitDealt", "Sent to the attacker's own ASC when their weapon trace confirms a hit. Consumed by the attack ability to apply damage.");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived, "Event.Combat.HitReceived", "Sent to the victim's ASC when a hit lands on them. Triggers the hit react ability.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived, "Event.Combat.HitReceived", "Parent of the hit received events. Listen to it to react to any hit, whatever its result.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Clean, "Event.Combat.HitReceived.Clean", "Sent to the victim's ASC when a hit lands clean. Triggers the hit react ability.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Blocked, "Event.Combat.HitReceived.Blocked", "Sent to the victim's ASC when they block a hit. The block ability plays its hit reaction.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Deflected, "Event.Combat.HitReceived.Deflected", "Sent to the victim's ASC when they deflect a hit. The deflect ability plays its hit reaction.");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Death, "Event.Combat.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_PostureBroken, "Event.Combat.PostureBroken");
 	

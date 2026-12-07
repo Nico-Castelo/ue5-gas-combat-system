@@ -45,7 +45,7 @@ protected:
 
 	void PlayHitFeedback(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const FGameplayEffectContextHandle& Context) const;
 
-	void NotifyHitReceived(UAbilitySystemComponent& TargetASC, const AActor* Target) const;
+	void NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const;
 
 	UFUNCTION()
 	void OnRecoveryStarted(FGameplayEventData Payload);
