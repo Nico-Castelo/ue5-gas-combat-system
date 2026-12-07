@@ -61,6 +61,8 @@ AActor* ABladeCharacterBase::GetCombatTarget() const
 
 void ABladeCharacterBase::StartHitStop(float Duration)
 {
+	if (Duration <= 0.0f) return;
+	
 	CustomTimeDilation = HitStopTimeDilation;
 	GetWorldTimerManager().SetTimer(HitStopTimerHandle, this, &ABladeCharacterBase::EndHitStop, Duration, false);
 }
