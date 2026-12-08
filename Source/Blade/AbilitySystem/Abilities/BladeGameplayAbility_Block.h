@@ -19,8 +19,19 @@ protected:
 
 	virtual void EndAbility(const FGameplayAbilitySpecHandle Handle, const FGameplayAbilityActorInfo* ActorInfo, const FGameplayAbilityActivationInfo ActivationInfo, bool bReplicateEndAbility, bool bWasCancelled) override;
 	
+	void ListenForBlockEvents();
+	
 	UFUNCTION()
 	void OnBlockHit(FGameplayEventData Payload);
+	
+	UFUNCTION()
+	void OnBlockPressed(FGameplayEventData Payload);
+	
+	UFUNCTION()
+	void OnBlockReleased(FGameplayEventData Payload);
+	
+	UFUNCTION()
+	void OnMinGuardTimeElapsed();
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Block")
 	TObjectPtr<UAnimMontage> BlockHitMontage;
@@ -28,5 +39,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Block")
 	TSubclassOf<UGameplayEffect> SlowEffect;
 	
+	UPROPERTY(EditDefaultsOnly, Category = "Block", meta= (ClampMin = "0.0"))
+	float MinGuardTime = 0.5f;
+	
 	FActiveGameplayEffectHandle SlowEffectHandle;
+	
+	bool bBlockReleased = false;
+	
+	bool bGuardTimeElapsed = false;
 };

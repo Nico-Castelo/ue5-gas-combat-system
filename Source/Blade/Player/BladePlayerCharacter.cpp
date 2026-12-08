@@ -139,8 +139,10 @@ void ABladePlayerCharacter::BlockStart()
 
 void ABladePlayerCharacter::BlockEnd()
 {
-	FGameplayTagContainer BlockTags(BladeGameplayTags::Ability_Block);
-	ASC->CancelAbilities(&BlockTags);
+	FGameplayEventData Payload;
+	Payload.Instigator = this;
+	
+	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockReleased, &Payload);
 }
 
 void ABladePlayerCharacter::Evade()

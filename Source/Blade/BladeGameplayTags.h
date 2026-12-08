@@ -48,6 +48,7 @@ namespace BladeGameplayTags
 	// Input tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Input_ComboQueued);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Input_BlockPressed);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Input_BlockReleased);
 	
 	
 	// Cue tags
