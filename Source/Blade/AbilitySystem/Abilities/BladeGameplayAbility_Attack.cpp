@@ -347,6 +347,14 @@ void UBladeGameplayAbility_Attack::NotifyHitReceived(EBladeHitResult HitResult, 
 	TargetASC.HandleGameplayEvent(EventTag, &HitReceivedPayload);
 }
 
+void UBladeGameplayAbility_Attack::NotifyAttackDeflected(UAbilitySystemComponent& SourceASC, const AActor* Deflector) const
+{
+	FGameplayEventData AttackDeflectedPayload;
+	AttackDeflectedPayload.Instigator = Deflector;
+	AttackDeflectedPayload.Target = GetAvatarActorFromActorInfo();
+	SourceASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_AttackDeflected, &AttackDeflectedPayload);
+}
+
 void UBladeGameplayAbility_Attack::OnRecoveryStarted(FGameplayEventData Payload)
 {
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
@@ -407,6 +415,12 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 
 	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
 	NotifyHitReceived(HitResult, *TargetASC, Payload.Target);
+
+	if (HitResult == EBladeHitResult::Deflected)
+	{
+		NotifyAttackDeflected(*SourceASC, Payload.Target);
+	}
+
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
 	PlayHitFeedback(HitResult, *TargetASC, Payload.ContextHandle);
 	

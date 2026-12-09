@@ -47,6 +47,8 @@ protected:
 
 	void NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const;
 
+	void NotifyAttackDeflected(UAbilitySystemComponent& SourceASC, const AActor* Deflector) const;
+
 	UFUNCTION()
 	void OnRecoveryStarted(FGameplayEventData Payload);
 	

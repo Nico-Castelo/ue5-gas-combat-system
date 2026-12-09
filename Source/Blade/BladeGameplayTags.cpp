@@ -39,6 +39,7 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Clean, "Event.Combat.HitReceived.Clean", "Sent to the victim's ASC when a hit lands clean. Triggers the hit react ability.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Blocked, "Event.Combat.HitReceived.Blocked", "Sent to the victim's ASC when they block a hit. The block ability plays its hit reaction.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Deflected, "Event.Combat.HitReceived.Deflected", "Sent to the victim's ASC when they deflect a hit. The deflect ability plays its hit reaction.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_AttackDeflected, "Event.Combat.AttackDeflected", "Sent to the attacker's ASC when their hit is deflected.");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Death, "Event.Combat.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_PostureBroken, "Event.Combat.PostureBroken");
 	

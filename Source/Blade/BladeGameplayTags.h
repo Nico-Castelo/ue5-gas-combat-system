@@ -43,6 +43,7 @@ namespace BladeGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_HitReceived_Clean);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_HitReceived_Blocked);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_HitReceived_Deflected);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_AttackDeflected);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Death);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_PostureBroken);
 	
