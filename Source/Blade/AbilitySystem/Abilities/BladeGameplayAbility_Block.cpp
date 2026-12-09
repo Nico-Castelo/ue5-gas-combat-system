@@ -36,8 +36,7 @@ void UBladeGameplayAbility_Block::ActivateAbility(const FGameplayAbilitySpecHand
 		return;
 	}
 	
-	bBlockReleased = false;
-	bGuardTimeElapsed = false;
+	ReleaseDelayTask = nullptr;
 	
 	if (ensureMsgf(SlowEffect, TEXT("%s: SlowEffect is not set"), *GetNameSafe(this)))
 	{
@@ -61,6 +60,8 @@ void UBladeGameplayAbility_Block::EndAbility(const FGameplayAbilitySpecHandle Ha
 		
 		SlowEffectHandle = FActiveGameplayEffectHandle();
 	}
+	
+	SetGuardLowering(false);
 	
 	Super::EndAbility(Handle, ActorInfo, ActivationInfo, bReplicateEndAbility, bWasCancelled);
 }
@@ -86,10 +87,23 @@ void UBladeGameplayAbility_Block::ListenForBlockEvents()
 		this, BladeGameplayTags::Event_Input_BlockReleased, nullptr, false);
 	BlockReleased->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockReleased);
 	BlockReleased->ReadyForActivation();
+}
+
+void UBladeGameplayAbility_Block::SetGuardLowering(bool bLowering) const
+{
+	UAbilitySystemComponent* OwnerASC = GetAbilitySystemComponentFromActorInfo();
+	if (!OwnerASC) return;
 	
-	UAbilityTask_WaitDelay* WaitMinGuardTime = UAbilityTask_WaitDelay::WaitDelay(this, MinGuardTime);
-	WaitMinGuardTime->OnFinish.AddDynamic(this, &UBladeGameplayAbility_Block::OnMinGuardTimeElapsed);
-	WaitMinGuardTime->ReadyForActivation();
+	const bool bHasTag = OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_GuardLowering);
+	
+	if (bLowering && !bHasTag)
+	{
+		OwnerASC->AddLooseGameplayTag(BladeGameplayTags::State_GuardLowering);
+	}
+	else if (!bLowering && bHasTag)
+	{
+		OwnerASC->RemoveLooseGameplayTag(BladeGameplayTags::State_GuardLowering);
+	}
 }
 
 void UBladeGameplayAbility_Block::OnBlockHit(FGameplayEventData Payload)
@@ -113,25 +127,25 @@ void UBladeGameplayAbility_Block::OnBlockHit(FGameplayEventData Payload)
 
 void UBladeGameplayAbility_Block::OnBlockPressed(FGameplayEventData Payload)
 {
-	bBlockReleased = false;
+	if (ReleaseDelayTask)
+	{
+		ReleaseDelayTask->EndTask();
+		ReleaseDelayTask = nullptr;
+	}
+	
+	SetGuardLowering(false);
 }
 
 void UBladeGameplayAbility_Block::OnBlockReleased(FGameplayEventData Payload)
 {
-	bBlockReleased = true;
+	SetGuardLowering(true);
 	
-	if (bGuardTimeElapsed)
-	{
-		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
-	}
+	ReleaseDelayTask = UAbilityTask_WaitDelay::WaitDelay(this, GuardReleaseDelay);
+	ReleaseDelayTask->OnFinish.AddDynamic(this, &UBladeGameplayAbility_Block::OnGuardReleaseDelayElapsed);
+	ReleaseDelayTask->ReadyForActivation();
 }
 
-void UBladeGameplayAbility_Block::OnMinGuardTimeElapsed()
+void UBladeGameplayAbility_Block::OnGuardReleaseDelayElapsed()
 {
-	bGuardTimeElapsed = true;
-	
-	if (bBlockReleased)
-	{
-		EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
-	}
+	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);
 }

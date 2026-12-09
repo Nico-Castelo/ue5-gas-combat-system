@@ -21,6 +21,7 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(State_HitReacting, "State.HitReacting");
 	UE_DEFINE_GAMEPLAY_TAG(State_Sprinting, "State.Sprinting");
 	UE_DEFINE_GAMEPLAY_TAG(State_Dead, "State.Dead");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_GuardLowering, "State.GuardLowering", "Loose tag owned by the block ability from the release of the button until the guard ends. The guard still blocks, but the abp is already lowering the sword");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_LockedOn, "State.LockedOn", "Loose tag owned by LockOn component while target is locked. Drives the strafe rotation, the abp and directional dodge");
 	UE_DEFINE_GAMEPLAY_TAG(State_PostureBroken, "State.PostureBroken");
 	
@@ -43,7 +44,7 @@ namespace BladeGameplayTags
 	
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Input_ComboQueued, "Event.Input.ComboQueued", "Sent when a combo input is queued.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Input_BlockPressed, "Event.Input.BlockPressed", "Sent when block is pressed but not hold");
-	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Input_BlockReleased, "Event.Input.BlockReleased", "Sent when block is released. The block ability ends once its minimum guard time has also passed");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Input_BlockReleased, "Event.Input.BlockReleased", "Sent when block is released. The block ability lowers the guard a short delay later");
 	
 	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Deflect, "GameplayCue.Combat.Deflect");
 	UE_DEFINE_GAMEPLAY_TAG(GameplayCue_Combat_Block, "GameplayCue.Combat.Block");

@@ -4,6 +4,8 @@
 #include "BladeGameplayAbility.h"
 #include "BladeGameplayAbility_Block.generated.h"
 
+class UAbilityTask_WaitDelay;
+
 UCLASS()
 class BLADE_API UBladeGameplayAbility_Block : public UBladeGameplayAbility
 {
@@ -21,6 +23,8 @@ protected:
 	
 	void ListenForBlockEvents();
 	
+	void SetGuardLowering(bool bLowering) const;
+	
 	UFUNCTION()
 	void OnBlockHit(FGameplayEventData Payload);
 	
@@ -31,7 +35,7 @@ protected:
 	void OnBlockReleased(FGameplayEventData Payload);
 	
 	UFUNCTION()
-	void OnMinGuardTimeElapsed();
+	void OnGuardReleaseDelayElapsed();
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Block")
 	TObjectPtr<UAnimMontage> BlockHitMontage;
@@ -39,12 +43,12 @@ protected:
 	UPROPERTY(EditDefaultsOnly, Category = "Block")
 	TSubclassOf<UGameplayEffect> SlowEffect;
 	
+	// @todo: Review. Matching the abp False Blend Time gives too much protection.
 	UPROPERTY(EditDefaultsOnly, Category = "Block", meta= (ClampMin = "0.0"))
-	float MinGuardTime = 0.5f;
+	float GuardReleaseDelay = 0.3f;
 	
 	FActiveGameplayEffectHandle SlowEffectHandle;
 	
-	bool bBlockReleased = false;
-	
-	bool bGuardTimeElapsed = false;
+	UPROPERTY(Transient)
+	TObjectPtr<UAbilityTask_WaitDelay> ReleaseDelayTask;
 };

@@ -27,7 +27,7 @@ void UBladeAnimInstance::NativeUpdateAnimation(float DeltaSeconds)
 {
 	Super::NativeUpdateAnimation(DeltaSeconds);
 	
-	bIsBlocking = OwnerASC && OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_Blocking);
+	bIsBlocking = OwnerASC && OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_Blocking) && !OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_GuardLowering);
 	bIsLockedOn = OwnerASC && OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_LockedOn);
 	bIsSprinting = OwnerASC && OwnerASC->HasMatchingGameplayTag(BladeGameplayTags::State_Sprinting);
 }
