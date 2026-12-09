@@ -75,7 +75,7 @@ void UBladeGameplayAbility_Block::ListenForBlockEvents()
 	
 	UAbilityTask_WaitGameplayEvent* DeflectHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
 		this, BladeGameplayTags::Event_Combat_HitReceived_Deflected, nullptr, false);
-	DeflectHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
+	DeflectHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnDeflectHit);
 	DeflectHitEvent->ReadyForActivation();
 	
 	UAbilityTask_WaitGameplayEvent* BlockPressed = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
@@ -119,6 +119,33 @@ void UBladeGameplayAbility_Block::OnBlockHit(FGameplayEventData Payload)
 		BlockHitMontage,
 		1.0f,
 		NAME_None,
+		false,
+		1.0f
+	);
+	MontageTask->ReadyForActivation();
+}
+
+void UBladeGameplayAbility_Block::OnDeflectHit(FGameplayEventData Payload)
+{
+	static const FName Left(TEXT("Left"));
+	static const FName Right(TEXT("Right"));
+
+	const FName Section = bNextDeflectIsLeft ? Left : Right;
+
+	if (!ensureMsgf(DeflectHitMontage, TEXT("%s: DeflectHitMontage is not set"), *GetNameSafe(this)) ||
+		!ensureMsgf(DeflectHitMontage->IsValidSectionName(Section), TEXT("%s: %s has no section named %s"), *GetNameSafe(this), *GetNameSafe(DeflectHitMontage), *Section.ToString()))
+	{
+		return;
+	}
+
+	bNextDeflectIsLeft = !bNextDeflectIsLeft;
+
+	UAbilityTask_PlayMontageAndWait* MontageTask = UAbilityTask_PlayMontageAndWait::CreatePlayMontageAndWaitProxy(
+		this,
+		NAME_None,
+		DeflectHitMontage,
+		1.0f,
+		Section,
 		false,
 		1.0f
 	);

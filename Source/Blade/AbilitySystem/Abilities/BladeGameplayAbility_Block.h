@@ -29,6 +29,9 @@ protected:
 	void OnBlockHit(FGameplayEventData Payload);
 	
 	UFUNCTION()
+	void OnDeflectHit(FGameplayEventData Payload);
+	
+	UFUNCTION()
 	void OnBlockPressed(FGameplayEventData Payload);
 	
 	UFUNCTION()
@@ -41,6 +44,9 @@ protected:
 	TObjectPtr<UAnimMontage> BlockHitMontage;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Block")
+	TObjectPtr<UAnimMontage> DeflectHitMontage;
+	
+	UPROPERTY(EditDefaultsOnly, Category = "Block")
 	TSubclassOf<UGameplayEffect> SlowEffect;
 	
 	// @todo: Review. Matching the abp False Blend Time gives too much protection.
@@ -51,4 +57,6 @@ protected:
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UAbilityTask_WaitDelay> ReleaseDelayTask;
+	
+	bool bNextDeflectIsLeft = true;
 };
