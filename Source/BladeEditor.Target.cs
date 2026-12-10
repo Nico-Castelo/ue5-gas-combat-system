@@ -8,7 +8,7 @@ public class BladeEditorTarget : TargetRules
 	public BladeEditorTarget(TargetInfo Target) : base(Target)
 	{
 		Type = TargetType.Editor;
-		DefaultBuildSettings = BuildSettingsVersion.V7;
+		DefaultBuildSettings = BuildSettingsVersion.V8;
 
 		ExtraModuleNames.AddRange( new string[] { "Blade" } );
 	}
