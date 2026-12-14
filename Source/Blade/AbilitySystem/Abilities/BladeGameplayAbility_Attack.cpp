@@ -9,6 +9,7 @@
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
 #include "Core/BladeCharacterBase.h"
 #include "Core/BladeWeaponTraceComponent.h"
+#include "GameFramework/CharacterMovementComponent.h"
 
 namespace
 {
@@ -197,7 +198,31 @@ void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
 	const FVector OwnerLocation = Character ? Character->GetActorLocation() : FVector::ZeroVector;
 	const float Distance = Target ? FVector::Dist2D(OwnerLocation, Target->GetActorLocation()) : 0.0f;
 	
-	if (!Target || Distance > MaxWarpDistance)
+	const UCharacterMovementComponent* MovementComponent = Cast<UCharacterMovementComponent>(CurrentActorInfo->MovementComponent.Get());
+	
+	if (!Target)
+	{
+		FVector MoveInput = FVector::ZeroVector;
+		if (MovementComponent)
+		{
+			MoveInput = MovementComponent->GetPendingInputVector();
+			if (MoveInput.IsNearlyZero())
+			{
+				MoveInput = MovementComponent->GetLastInputVector();
+			}
+		}
+		
+		if (MoveInput.IsNearlyZero())
+		{
+			MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
+			return;
+		}
+		
+		MotionWarpingComp->AddOrUpdateWarpTargetFromLocationAndRotation(WarpTargetName, OwnerLocation, MoveInput.Rotation());
+		return;
+	}
+
+	if (Distance > MaxWarpDistance)
 	{
 		MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
 		return;
