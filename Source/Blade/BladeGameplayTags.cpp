@@ -11,10 +11,12 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Sprint, "Ability.Sprint");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_Death, "Ability.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Ability_PostureBreak, "Ability.PostureBreak");
+	UE_DEFINE_GAMEPLAY_TAG(Ability_Clash, "Ability.Clash");
 	
 	
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Attacking, "State.Attacking", "Entire attack lifecycle");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Attacking_Committed, "State.Attacking.Committed", "Attack is committed so it cannot be cancelled until this tag is over");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_Attacking_Swinging, "State.Attacking.Swinging", "Loose tag owned by the attack ability while its hit window is open.");
 	UE_DEFINE_GAMEPLAY_TAG(State_Blocking, "State.Blocking");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(State_DeflectWindow, "State.DeflectWindow", "A recent block press allows deflection while guarding.");
 	UE_DEFINE_GAMEPLAY_TAG(State_Evading, "State.Evading");
@@ -40,6 +42,7 @@ namespace BladeGameplayTags
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Blocked, "Event.Combat.HitReceived.Blocked", "Sent to the victim's ASC when they block a hit. The block ability plays its hit reaction.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_HitReceived_Deflected, "Event.Combat.HitReceived.Deflected", "Sent to the victim's ASC when they deflect a hit. The deflect ability plays its hit reaction.");
 	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_AttackDeflected, "Event.Combat.AttackDeflected", "Sent to the attacker's ASC when their hit is deflected.");
+	UE_DEFINE_GAMEPLAY_TAG_COMMENT(Event_Combat_Clash, "Event.Combat.Clash", "Sent to both ASCs when two swinging attacks meet.");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_Death, "Event.Combat.Death");
 	UE_DEFINE_GAMEPLAY_TAG(Event_Combat_PostureBroken, "Event.Combat.PostureBroken");
 	

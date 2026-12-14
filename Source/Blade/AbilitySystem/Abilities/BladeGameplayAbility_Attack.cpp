@@ -19,6 +19,8 @@ namespace
 		{
 		case EBladeHitResult::Clean:
 			return TEXT("Clean");
+		case EBladeHitResult::Clashed:
+			return TEXT("Clash");
 		case EBladeHitResult::Blocked:
 			return TEXT("Block");
 		case EBladeHitResult::Deflected:
@@ -44,6 +46,7 @@ UBladeGameplayAbility_Attack::UBladeGameplayAbility_Attack()
 	
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Block);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
+	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Clash);
 }
 
 void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -87,10 +90,8 @@ void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle H
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
 	check(ASC);
 	
-	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Committed))
-	{
-		ASC->RemoveLooseGameplayTag(BladeGameplayTags::State_Attacking_Committed);
-	}
+	ASC->SetLooseGameplayTagCount(BladeGameplayTags::State_Attacking_Committed, 0);
+	ASC->SetLooseGameplayTagCount(BladeGameplayTags::State_Attacking_Swinging, 0);
 	
 	if (UMotionWarpingComponent* MotionWarpingComp = GetMotionWarpingComponent())
 	{
@@ -245,7 +246,9 @@ EBladeHitResult UBladeGameplayAbility_Attack::DetermineHitResult(const UAbilityS
 	const AActor* Attacker = GetAvatarActorFromActorInfo();
 	
 	if (!IsValid(Defender) || !IsValid(Attacker)) return EBladeHitResult::Clean;
-	
+
+	if (TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Swinging) && IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clashed;
+
 	if (!TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Blocking) || !IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clean;
 	
 	if (TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_DeflectWindow)) return EBladeHitResult::Deflected;
@@ -286,6 +289,8 @@ void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UA
 		}
 		break;
 	}
+	case EBladeHitResult::Clashed:
+		return;
 	case EBladeHitResult::Blocked:
 		break;
 	}
@@ -312,11 +317,12 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 	switch (HitResult)
 	{
 	case EBladeHitResult::Deflected:
+	case EBladeHitResult::Clashed:
 		CueTag = BladeGameplayTags::GameplayCue_Combat_Deflect;
 		HitStopDuration = DeflectHitStopDuration;
 		if (DefenderWeapon) CueParameters.Location = DefenderWeapon->GetBladeCenter();
 		break;
-		
+
 	case EBladeHitResult::Clean:
 		CueTag = BladeGameplayTags::GameplayCue_Combat_Hit;
 		HitStopDuration = CleanHitStopDuration;
@@ -329,7 +335,7 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 			CueParameters.Normal = Hit->ImpactNormal;
 		}
 		break;
-
+		
 	case EBladeHitResult::Blocked:
 		CueTag = BladeGameplayTags::GameplayCue_Combat_Block;
 		HitStopDuration = BlockedHitStopDuration;
@@ -358,6 +364,9 @@ void UBladeGameplayAbility_Attack::NotifyHitReceived(EBladeHitResult HitResult, 
 	case EBladeHitResult::Clean:
 		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Clean;
 		break;
+	case EBladeHitResult::Clashed:
+		EventTag = BladeGameplayTags::Event_Combat_Clash;
+		break;
 	case EBladeHitResult::Blocked:
 		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Blocked;
 		break;
@@ -380,6 +389,14 @@ void UBladeGameplayAbility_Attack::NotifyAttackDeflected(UAbilitySystemComponent
 	SourceASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_AttackDeflected, &AttackDeflectedPayload);
 }
 
+void UBladeGameplayAbility_Attack::NotifyClash(UAbilitySystemComponent& SourceASC, const AActor* Opponent) const
+{
+	FGameplayEventData ClashPayload;
+	ClashPayload.Instigator = Opponent;
+	ClashPayload.Target = GetAvatarActorFromActorInfo();
+	SourceASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_Clash, &ClashPayload);
+}
+
 void UBladeGameplayAbility_Attack::OnRecoveryStarted(FGameplayEventData Payload)
 {
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
@@ -399,6 +416,8 @@ void UBladeGameplayAbility_Attack::OnHitWindowBegin(FGameplayEventData Payload)
 	check(TraceComp);
 	
 	TraceComp->StartTrace();
+	
+	GetAbilitySystemComponentFromActorInfo()->AddLooseGameplayTag(BladeGameplayTags::State_Attacking_Swinging);
 }
 
 void UBladeGameplayAbility_Attack::OnComboWindowBegin(FGameplayEventData Payload)
@@ -417,6 +436,8 @@ void UBladeGameplayAbility_Attack::OnHitWindowEnd(FGameplayEventData Payload)
 	check(TraceComp);
 	
 	TraceComp->StopTrace();
+	
+	GetAbilitySystemComponentFromActorInfo()->RemoveLooseGameplayTag(BladeGameplayTags::State_Attacking_Swinging);
 }
 
 void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
@@ -455,6 +476,12 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 		SourceASC->GetNumericAttribute(UBladeAttributeSet::GetPostureAttribute()),
 		TargetASC->GetNumericAttribute(UBladeAttributeSet::GetHealthAttribute()),
 		TargetASC->GetNumericAttribute(UBladeAttributeSet::GetPostureAttribute()));
+	
+	// Sent last: our own clash ability cancels this attack as soon as it activates
+	if (HitResult == EBladeHitResult::Clashed)
+	{
+		NotifyClash(*SourceASC, Payload.Target);
+	}
 }
 
 void UBladeGameplayAbility_Attack::OnComboQueued(FGameplayEventData Payload)

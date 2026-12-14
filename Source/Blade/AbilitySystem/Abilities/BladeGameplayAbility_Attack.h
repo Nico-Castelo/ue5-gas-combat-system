@@ -10,6 +10,7 @@ class UMotionWarpingComponent;
 enum class EBladeHitResult : uint8
 {
 	Clean,
+	Clashed,
 	Blocked,
 	Deflected
 };
@@ -48,6 +49,8 @@ protected:
 	void NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const;
 
 	void NotifyAttackDeflected(UAbilitySystemComponent& SourceASC, const AActor* Deflector) const;
+	
+	void NotifyClash(UAbilitySystemComponent& SourceASC, const AActor* Opponent) const;
 
 	UFUNCTION()
 	void OnRecoveryStarted(FGameplayEventData Payload);
