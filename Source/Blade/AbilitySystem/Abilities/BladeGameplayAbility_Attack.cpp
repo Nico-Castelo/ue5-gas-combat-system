@@ -8,6 +8,7 @@
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
 #include "Core/BladeCharacterBase.h"
+#include "Core/BladeGameplayStatics.h"
 #include "Core/BladeWeaponTraceComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -240,31 +241,6 @@ void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
 		FVector(WarpLocation.X, WarpLocation.Y, OwnerLocation.Z), ToTarget.Rotation());
 }
 
-EBladeHitResult UBladeGameplayAbility_Attack::DetermineHitResult(const UAbilitySystemComponent& TargetASC) const
-{
-	const AActor* Defender = TargetASC.GetAvatarActor();
-	const AActor* Attacker = GetAvatarActorFromActorInfo();
-	
-	if (!IsValid(Defender) || !IsValid(Attacker)) return EBladeHitResult::Clean;
-
-	if (TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Swinging) && IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clashed;
-
-	if (!TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_Blocking) || !IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clean;
-	
-	if (TargetASC.HasMatchingGameplayTag(BladeGameplayTags::State_DeflectWindow)) return EBladeHitResult::Deflected;
-	
-	return EBladeHitResult::Blocked;
-}
-
-bool UBladeGameplayAbility_Attack::IsFacingAttacker(const AActor& Defender, const AActor& Attacker) const
-{
-	const FVector Direction = (Attacker.GetActorLocation() - Defender.GetActorLocation()).GetSafeNormal2D();
-	const FVector Forward = Defender.GetActorForwardVector().GetSafeNormal2D();
-	
-	const float Dot = FVector::DotProduct(Forward, Direction);
-	return Dot >= BlockMinDot;
-}
-
 void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UAbilitySystemComponent& SourceASC,
 	UAbilitySystemComponent& TargetASC) const
 {
@@ -459,7 +435,7 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	
 	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
-	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
+	const EBladeHitResult HitResult = UBladeGameplayStatics::DetermineHitResult(*TargetASC, SourceActor, BlockMinDot);
 	NotifyHitReceived(HitResult, *TargetASC, Payload.Target);
 
 	// The defender already knows through HitReceived; this tells the attacker their hit was deflected.

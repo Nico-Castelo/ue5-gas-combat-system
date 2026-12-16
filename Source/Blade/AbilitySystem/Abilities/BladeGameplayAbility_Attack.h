@@ -6,14 +6,7 @@
 
 class UBladeWeaponTraceComponent;
 class UMotionWarpingComponent;
-
-enum class EBladeHitResult : uint8
-{
-	Clean,
-	Clashed,
-	Blocked,
-	Deflected
-};
+enum class EBladeHitResult : uint8;
 
 UCLASS()
 class BLADE_API UBladeGameplayAbility_Attack : public UBladeGameplayAbility
@@ -37,10 +30,6 @@ protected:
 	void AdvanceCombo();
 
 	void UpdateWarpTarget() const;
-
-	EBladeHitResult DetermineHitResult(const UAbilitySystemComponent& TargetASC) const;
-	
-	bool IsFacingAttacker(const AActor& Defender, const AActor& Attacker) const;
 	
 	void ApplyHitEffects(EBladeHitResult HitResult, UAbilitySystemComponent& SourceASC, UAbilitySystemComponent& TargetASC) const;
 
