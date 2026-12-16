@@ -311,8 +311,8 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 	FGameplayCueParameters CueParameters(Context);
 
 	// Blocks and deflects are blade against blade: their spark goes on the defender's sword, not on the body
-	const AActor* DefenderActor = TargetASC.GetAvatarActor();
-	const UBladeWeaponTraceComponent* DefenderWeapon = DefenderActor ? DefenderActor->FindComponentByClass<UBladeWeaponTraceComponent>() : nullptr;
+	ABladeCharacterBase* Defender = Cast<ABladeCharacterBase>(TargetASC.GetAvatarActor());
+	const UBladeWeaponTraceComponent* DefenderWeapon = Defender ? Defender->GetTraceComponent() : nullptr;
 
 	switch (HitResult)
 	{
@@ -350,7 +350,7 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 		Attacker->StartHitStop(HitStopDuration);
 	}
 
-	if (ABladeCharacterBase* Defender = Cast<ABladeCharacterBase>(TargetASC.GetAvatarActor()))
+	if (Defender)
 	{
 		Defender->StartHitStop(HitStopDuration);
 	}
@@ -515,8 +515,8 @@ void UBladeGameplayAbility_Attack::OnBlockCancelWindowEnd(FGameplayEventData Pay
 
 UBladeWeaponTraceComponent* UBladeGameplayAbility_Attack::GetWeaponTraceComponent() const
 {
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	return Avatar ? Avatar->FindComponentByClass<UBladeWeaponTraceComponent>() : nullptr;
+	const ABladeCharacterBase* Character = Cast<ABladeCharacterBase>(GetAvatarActorFromActorInfo());
+	return Character ? Character->GetTraceComponent() : nullptr;
 }
 
 UMotionWarpingComponent* UBladeGameplayAbility_Attack::GetMotionWarpingComponent() const

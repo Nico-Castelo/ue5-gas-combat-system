@@ -33,6 +33,8 @@ public:
 	void StartHitStop(float Duration);
 	
 	UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
+
+	UBladeWeaponTraceComponent* GetTraceComponent() const { return TraceComponent; }
 	
 protected:
 	
