@@ -50,7 +50,10 @@ void ABladeCharacterBase::PossessedBy(AController* NewController)
 	
 	for (const TSubclassOf<UGameplayAbility>& AbilityClass : DefaultAbilities)
 	{
-		ASC->GiveAbility(FGameplayAbilitySpec(AbilityClass));
+		if (ensureMsgf(AbilityClass, TEXT("%s: an entry in DefaultAbilities is not set"), *GetNameSafe(this)))
+		{
+			ASC->GiveAbility(FGameplayAbilitySpec(AbilityClass));
+		}
 	}
 }
 
