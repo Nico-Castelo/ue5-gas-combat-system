@@ -462,6 +462,8 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	const EBladeHitResult HitResult = DetermineHitResult(*TargetASC);
 	NotifyHitReceived(HitResult, *TargetASC, Payload.Target);
 
+	// The defender already knows through HitReceived; this tells the attacker their hit was deflected.
+	// Used to show UI bars when attack is deflected but not damage has been dealt.
 	if (HitResult == EBladeHitResult::Deflected)
 	{
 		NotifyAttackDeflected(*SourceASC, Payload.Target);

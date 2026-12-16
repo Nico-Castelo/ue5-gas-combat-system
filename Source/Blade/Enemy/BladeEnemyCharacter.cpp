@@ -16,6 +16,7 @@ void ABladeEnemyCharacter::BeginPlay()
 {
 	Super::BeginPlay();
 
+	// @todo: Show the bars when health or posture first changes instead
 	FGameplayTagContainer BarsEventTags;
 	BarsEventTags.AddTag(BladeGameplayTags::Event_Combat_HitReceived);
 	BarsEventTags.AddTag(BladeGameplayTags::Event_Combat_AttackDeflected);

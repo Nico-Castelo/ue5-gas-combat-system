@@ -72,7 +72,8 @@ void UBladeGameplayAbility_Block::ListenForBlockEvents()
 		this, BladeGameplayTags::Event_Combat_HitReceived_Blocked, nullptr, false);
 	BlockHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
 	BlockHitEvent->ReadyForActivation();
-	
+
+	// GA_Deflect only opens the timing window and has already ended when the hit lands, so the guard plays the deflect reaction
 	UAbilityTask_WaitGameplayEvent* DeflectHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
 		this, BladeGameplayTags::Event_Combat_HitReceived_Deflected, nullptr, false);
 	DeflectHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnDeflectHit);
