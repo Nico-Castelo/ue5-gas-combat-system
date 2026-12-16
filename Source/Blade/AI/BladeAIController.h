@@ -5,6 +5,7 @@
 #include "BladeAIController.generated.h"
 
 class UBehaviorTree;
+struct FGameplayEventData;
 struct FGameplayTag;
 
 UCLASS()
@@ -21,6 +22,14 @@ protected:
 	
 	void OnPawnDeath(const FGameplayTag Tag, int32 NewCount);
 	
+	void OnTargetSwingChanged(const FGameplayTag Tag, int32 NewCount);
+	
+	void OnDeflected(FGameplayTag EventTag, const FGameplayEventData* Payload);
+	
 	UPROPERTY(EditDefaultsOnly, Category = "AI")
 	TObjectPtr<UBehaviorTree> BehaviourTree;
+	
+	int32 ConsecutiveDeflects = 0;
+	
+	double LastTargetSwingTime = 0.0;
 };
