@@ -61,11 +61,8 @@ void ABladeAIController::OnTargetSwingChanged(const FGameplayTag Tag, int32 NewC
 {
 	if (NewCount <= 0) return;
 	
-	const ABladeEnemyCharacter* Enemy = Cast<ABladeEnemyCharacter>(GetPawn());
+	ABladeEnemyCharacter* Enemy = Cast<ABladeEnemyCharacter>(GetPawn());
 	if (!Enemy) return;
-
-	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Enemy);
-	if (!ensure(ASC)) return;
 
 	const double Now = GetWorld()->GetTimeSeconds();
 	if (Now - LastTargetSwingTime > Enemy->GetDeflectChainResetTime())
@@ -76,12 +73,9 @@ void ABladeAIController::OnTargetSwingChanged(const FGameplayTag Tag, int32 NewC
 
 	if (ConsecutiveDeflects >= Enemy->GetMaxConsecutiveDeflects()) return;
 
-	FGameplayEventData Payload;
-	Payload.Instigator = Enemy;
-
-	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed, &Payload);
-	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Block));
-	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockReleased, &Payload);
+	Enemy->PressBlock();
+	Enemy->HoldBlock();
+	Enemy->ReleaseBlock();
 }
 
 void ABladeAIController::OnDeflected(FGameplayTag EventTag, const FGameplayEventData* Payload)

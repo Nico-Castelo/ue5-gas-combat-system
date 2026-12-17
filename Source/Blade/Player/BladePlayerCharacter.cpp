@@ -38,12 +38,12 @@ void ABladePlayerCharacter::SetupPlayerInputComponent(UInputComponent* PlayerInp
 	EnhancedInput->BindAction(Input_Jump, ETriggerEvent::Started, this, &ABladePlayerCharacter::Jump);
 	EnhancedInput->BindAction(Input_Jump, ETriggerEvent::Completed, this, &ABladePlayerCharacter::StopJumping);	
 	
-	EnhancedInput->BindAction(Input_Attack, ETriggerEvent::Started, this, &ABladePlayerCharacter::Attack);
+	EnhancedInput->BindAction(Input_Attack, ETriggerEvent::Started, this, &ABladeCharacterBase::RequestAttack);
 	
-	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Started, this, &ABladePlayerCharacter::BlockPressed);
+	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Started, this, &ABladeCharacterBase::PressBlock);
 	
-	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Triggered, this, &ABladePlayerCharacter::BlockStart);
-	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Completed, this, &ABladePlayerCharacter::BlockEnd);
+	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Triggered, this, &ABladeCharacterBase::HoldBlock);
+	EnhancedInput->BindAction(Input_Block, ETriggerEvent::Completed, this, &ABladeCharacterBase::ReleaseBlock);
 	
 	EnhancedInput->BindAction(Input_Evade, ETriggerEvent::Triggered, this, &ABladePlayerCharacter::Evade);
 	
@@ -108,41 +108,6 @@ void ABladePlayerCharacter::Look(const FInputActionValue& InValue)
 	
 	AddControllerPitchInput(InputValue.Y);
 	AddControllerYawInput(InputValue.X);
-}
-
-void ABladePlayerCharacter::Attack()
-{
-	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Attacking))
-	{
-		FGameplayEventData Payload;
-		Payload.Instigator = this;
-		
-		ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_ComboQueued, &Payload);
-		return;
-	}
-	
-	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Attack));
-}
-
-void ABladePlayerCharacter::BlockPressed()
-{
-	FGameplayEventData Payload;
-	Payload.Instigator = this;
-	
-	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed, &Payload);
-}
-
-void ABladePlayerCharacter::BlockStart()
-{
-	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Block));
-}
-
-void ABladePlayerCharacter::BlockEnd()
-{
-	FGameplayEventData Payload;
-	Payload.Instigator = this;
-	
-	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockReleased, &Payload);
 }
 
 void ABladePlayerCharacter::Evade()

@@ -91,3 +91,35 @@ void ABladeCharacterBase::OnMoveSpeedChanged(const FOnAttributeChangeData& Data)
 {
 	GetCharacterMovement()->MaxWalkSpeed = Data.NewValue;
 }
+
+void ABladeCharacterBase::RequestAttack()
+{
+	if (ASC->HasMatchingGameplayTag(BladeGameplayTags::State_Attacking))
+	{
+		FGameplayEventData Payload;
+		Payload.Instigator = this;
+		ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_ComboQueued, &Payload);
+		return;
+	}
+
+	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Attack));
+}
+
+void ABladeCharacterBase::PressBlock()
+{
+	FGameplayEventData Payload;
+	Payload.Instigator = this;
+	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed, &Payload);
+}
+
+void ABladeCharacterBase::HoldBlock()
+{
+	ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(BladeGameplayTags::Ability_Block));
+}
+
+void ABladeCharacterBase::ReleaseBlock()
+{
+	FGameplayEventData Payload;
+	Payload.Instigator = this;
+	ASC->HandleGameplayEvent(BladeGameplayTags::Event_Input_BlockReleased, &Payload);
+}

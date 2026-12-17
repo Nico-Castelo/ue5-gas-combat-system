@@ -37,6 +37,14 @@ public:
 	UBladeWeaponTraceComponent* GetTraceComponent() const { return TraceComponent; }
 
 	UMotionWarpingComponent* GetMotionWarpingComponent() const { return MotionWarpingComp; }
+
+	void RequestAttack();
+
+	void PressBlock();
+
+	void HoldBlock();
+
+	void ReleaseBlock();
 	
 protected:
 	

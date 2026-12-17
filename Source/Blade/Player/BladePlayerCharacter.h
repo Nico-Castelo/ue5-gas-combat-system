@@ -35,14 +35,6 @@ protected:
 	
 	void Look(const FInputActionValue& InValue);
 	
-	void Attack();
-	
-	void BlockPressed();
-	
-	void BlockStart();
-	
-	void BlockEnd();
-	
 	void Evade();
 	
 	void SprintStart();
