@@ -8,6 +8,7 @@
 #include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
 #include "Core/BladeCharacterBase.h"
+#include "Combat/BladeCombatStatics.h"
 #include "Core/BladeGameplayStatics.h"
 #include "Core/BladeWeaponTraceComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
@@ -394,8 +395,8 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	
 	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
-	const EBladeHitResult HitResult = UBladeGameplayStatics::DetermineHitResult(*TargetASC, SourceActor);
-	const FGameplayTag EventTag = UBladeGameplayStatics::GetHitReceivedEventTag(HitResult);
+	const EBladeHitResult HitResult = UBladeCombatStatics::DetermineHitResult(*TargetASC, SourceActor);
+	const FGameplayTag EventTag = UBladeCombatStatics::GetHitReceivedEventTag(HitResult);
 	
 	UBladeGameplayStatics::SendGameplayEvent(*TargetASC, EventTag, SourceActor, Payload.Target);
 

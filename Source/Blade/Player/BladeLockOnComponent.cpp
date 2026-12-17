@@ -5,7 +5,7 @@
 #include "BladeCollisionChannels.h"
 #include "BladeGameplayTags.h"
 #include "BladePlayerCharacter.h"
-#include "Core/BladeGameplayStatics.h"
+#include "Combat/BladeCombatStatics.h"
 #include "BladePlayerController.h"
 #include "Engine/OverlapResult.h"
 
@@ -21,7 +21,7 @@ void UBladeLockOnComponent::TickComponent(float DeltaTime, ELevelTick TickType,
 {
 	Super::TickComponent(DeltaTime, TickType, ThisTickFunction);
 	
-	if (!UBladeGameplayStatics::IsAlive(CurrentTarget.Get()) ||!UBladeGameplayStatics::IsAlive(GetOwner()))
+	if (!UBladeCombatStatics::IsAlive(CurrentTarget.Get()) ||!UBladeCombatStatics::IsAlive(GetOwner()))
 	{
 		ClearTarget();
 		return;
@@ -38,7 +38,7 @@ void UBladeLockOnComponent::ToggleLockOn()
 		return;
 	}
 
-	if (!UBladeGameplayStatics::IsAlive(GetOwner())) return;
+	if (!UBladeCombatStatics::IsAlive(GetOwner())) return;
 
 	FindBestTarget();
 }
@@ -87,7 +87,7 @@ void UBladeLockOnComponent::FindBestTarget()
 	for (FOverlapResult& Overlap : OverlapResults)
 	{
 		AActor* Target = Overlap.GetActor();
-		if (!UBladeGameplayStatics::IsAlive(Target)) continue;
+		if (!UBladeCombatStatics::IsAlive(Target)) continue;
 		
 		FVector ToTarget = (Target->GetActorLocation() - CameraLocation).GetSafeNormal();
 		
