@@ -461,6 +461,6 @@ UBladeWeaponTraceComponent* UBladeGameplayAbility_Attack::GetWeaponTraceComponen
 
 UMotionWarpingComponent* UBladeGameplayAbility_Attack::GetMotionWarpingComponent() const
 {
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	return Avatar ? Avatar->FindComponentByClass<UMotionWarpingComponent>() : nullptr;
+	const ABladeCharacterBase* Character = Cast<ABladeCharacterBase>(GetAvatarActorFromActorInfo());
+	return Character ? Character->GetMotionWarpingComponent() : nullptr;
 }

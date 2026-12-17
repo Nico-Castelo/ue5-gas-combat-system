@@ -35,6 +35,8 @@ public:
 	UStaticMeshComponent* GetWeaponMesh() const { return WeaponMesh; }
 
 	UBladeWeaponTraceComponent* GetTraceComponent() const { return TraceComponent; }
+
+	UMotionWarpingComponent* GetMotionWarpingComponent() const { return MotionWarpingComp; }
 	
 protected:
 	
