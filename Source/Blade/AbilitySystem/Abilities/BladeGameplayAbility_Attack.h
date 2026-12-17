@@ -35,12 +35,6 @@ protected:
 
 	void PlayHitFeedback(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const FGameplayEffectContextHandle& Context) const;
 
-	void NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const;
-
-	void NotifyAttackDeflected(UAbilitySystemComponent& SourceASC, const AActor* Deflector) const;
-	
-	void NotifyClash(UAbilitySystemComponent& SourceASC, const AActor* Opponent) const;
-
 	UFUNCTION()
 	void OnRecoveryStarted(FGameplayEventData Payload);
 	
@@ -82,9 +76,6 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	TSubclassOf<UGameplayEffect> DeflectPostureDamageEffect;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Attack")
-	float BlockMinDot = 0.2f;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	float CleanHitStopDuration = 0.06f;

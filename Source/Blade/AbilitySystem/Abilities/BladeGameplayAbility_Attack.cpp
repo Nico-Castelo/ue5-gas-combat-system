@@ -332,47 +332,6 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 	}
 }
 
-void UBladeGameplayAbility_Attack::NotifyHitReceived(EBladeHitResult HitResult, UAbilitySystemComponent& TargetASC, const AActor* Target) const
-{
-	FGameplayTag EventTag;
-	switch (HitResult)
-	{
-	case EBladeHitResult::Clean:
-		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Clean;
-		break;
-	case EBladeHitResult::Clashed:
-		EventTag = BladeGameplayTags::Event_Combat_Clash;
-		break;
-	case EBladeHitResult::Blocked:
-		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Blocked;
-		break;
-	case EBladeHitResult::Deflected:
-		EventTag = BladeGameplayTags::Event_Combat_HitReceived_Deflected;
-		break;
-	}
-
-	FGameplayEventData HitReceivedPayload;
-	HitReceivedPayload.Instigator = GetAvatarActorFromActorInfo();
-	HitReceivedPayload.Target = Target;
-	TargetASC.HandleGameplayEvent(EventTag, &HitReceivedPayload);
-}
-
-void UBladeGameplayAbility_Attack::NotifyAttackDeflected(UAbilitySystemComponent& SourceASC, const AActor* Deflector) const
-{
-	FGameplayEventData AttackDeflectedPayload;
-	AttackDeflectedPayload.Instigator = Deflector;
-	AttackDeflectedPayload.Target = GetAvatarActorFromActorInfo();
-	SourceASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_AttackDeflected, &AttackDeflectedPayload);
-}
-
-void UBladeGameplayAbility_Attack::NotifyClash(UAbilitySystemComponent& SourceASC, const AActor* Opponent) const
-{
-	FGameplayEventData ClashPayload;
-	ClashPayload.Instigator = Opponent;
-	ClashPayload.Target = GetAvatarActorFromActorInfo();
-	SourceASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_Clash, &ClashPayload);
-}
-
 void UBladeGameplayAbility_Attack::OnRecoveryStarted(FGameplayEventData Payload)
 {
 	UAbilitySystemComponent* ASC = GetAbilitySystemComponentFromActorInfo();
@@ -435,14 +394,16 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	
 	// @todo: Move ApplyHitEffects into a GameplayEffectExecutionCalculation once a second attack type needs it.
 
-	const EBladeHitResult HitResult = UBladeGameplayStatics::DetermineHitResult(*TargetASC, SourceActor, BlockMinDot);
-	NotifyHitReceived(HitResult, *TargetASC, Payload.Target);
+	const EBladeHitResult HitResult = UBladeGameplayStatics::DetermineHitResult(*TargetASC, SourceActor);
+	const FGameplayTag EventTag = UBladeGameplayStatics::GetHitReceivedEventTag(HitResult);
+	
+	UBladeGameplayStatics::SendGameplayEvent(*TargetASC, EventTag, SourceActor, Payload.Target);
 
 	// The defender already knows through HitReceived; this tells the attacker their hit was deflected.
-	// Used to show UI bars when attack is deflected but not damage has been dealt.
+	// Used to show UI bars when attack is deflected but no damage has been dealt.
 	if (HitResult == EBladeHitResult::Deflected)
 	{
-		NotifyAttackDeflected(*SourceASC, Payload.Target);
+		UBladeGameplayStatics::SendGameplayEvent(*SourceASC, BladeGameplayTags::Event_Combat_AttackDeflected, Payload.Target, SourceActor);
 	}
 
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
@@ -458,7 +419,7 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	// Sent last: our own clash ability cancels this attack as soon as it activates
 	if (HitResult == EBladeHitResult::Clashed)
 	{
-		NotifyClash(*SourceASC, Payload.Target);
+		UBladeGameplayStatics::SendGameplayEvent(*SourceASC, BladeGameplayTags::Event_Combat_Clash, Payload.Target, SourceActor);
 	}
 }
 
