@@ -4,6 +4,7 @@
 #include "BladeGameplayTags.h"
 #include "BladeLogChannels.h"
 #include "Animation/AnimMontage.h"
+#include "Combat/BladeCombatStatics.h"
 
 UBladeGameplayAbility_HitReact::UBladeGameplayAbility_HitReact()
 {
@@ -39,8 +40,8 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 		EndAbility(Handle, ActorInfo, ActivationInfo, true, true);
 		return;
 	}
-
-	const EBladeHitDirection Direction = CalculateHitDirection(TriggerEventData->Instigator);
+	
+	const EBladeHitDirection Direction = UBladeCombatStatics::CalculateHitDirection(TriggerEventData->Instigator, GetAvatarActorFromActorInfo());
 	const FName Section = DirectionSectionName(Direction);
 
 	if (!ensureMsgf(HitReactMontage, TEXT("%s: HitReactMontage is not set"), *GetNameSafe(this)) ||
@@ -60,22 +61,6 @@ void UBladeGameplayAbility_HitReact::ActivateAbility(const FGameplayAbilitySpecH
 
 	UE_LOG(LogBlade, Verbose, TEXT("HitReact: %s on %s from %s"),
 		*Section.ToString(), *GetNameSafe(GetAvatarActorFromActorInfo()), *GetNameSafe(TriggerEventData->Instigator));
-}
-
-EBladeHitDirection UBladeGameplayAbility_HitReact::CalculateHitDirection(const AActor* Attacker) const
-{
-	const AActor* Avatar = GetAvatarActorFromActorInfo();
-	const FVector ToAttacker = (Attacker->GetActorLocation() - Avatar->GetActorLocation()).GetSafeNormal2D();
-
-	constexpr float FrontBackMinDot = 0.71f;
-
-	const float ForwardDot = FVector::DotProduct(ToAttacker, Avatar->GetActorForwardVector());
-
-	if (ForwardDot > FrontBackMinDot)  return EBladeHitDirection::Forward;
-	if (ForwardDot < -FrontBackMinDot) return EBladeHitDirection::Backward;
-
-	const float RightDot = FVector::DotProduct(ToAttacker, Avatar->GetActorRightVector());
-	return RightDot > 0.0f ? EBladeHitDirection::Right : EBladeHitDirection::Left;
 }
 
 FName UBladeGameplayAbility_HitReact::DirectionSectionName(EBladeHitDirection Direction)

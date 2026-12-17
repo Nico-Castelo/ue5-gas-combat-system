@@ -50,6 +50,23 @@ FGameplayTag UBladeCombatStatics::GetHitReceivedEventTag(EBladeHitResult HitResu
 	return FGameplayTag();
 }
 
+EBladeHitDirection UBladeCombatStatics::CalculateHitDirection(const AActor* Attacker, const AActor* Victim)
+{
+	if (!Attacker || !Victim) return EBladeHitDirection::Forward;
+
+	const FVector ToAttacker = (Attacker->GetActorLocation() - Victim->GetActorLocation()).GetSafeNormal2D();
+
+	constexpr float FrontBackMinDot = 0.71f;
+
+	const float ForwardDot = FVector::DotProduct(ToAttacker, Victim->GetActorForwardVector());
+
+	if (ForwardDot > FrontBackMinDot)  return EBladeHitDirection::Forward;
+	if (ForwardDot < -FrontBackMinDot) return EBladeHitDirection::Backward;
+
+	const float RightDot = FVector::DotProduct(ToAttacker, Victim->GetActorRightVector());
+	return RightDot > 0.0f ? EBladeHitDirection::Right : EBladeHitDirection::Left;
+}
+
 bool UBladeCombatStatics::IsAlive(const AActor* Actor)
 {
 	const UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(Actor);
