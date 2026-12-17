@@ -9,7 +9,6 @@
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
 #include "Core/BladeCharacterBase.h"
 #include "Combat/BladeCombatStatics.h"
-#include "Core/BladeGameplayStatics.h"
 #include "Core/BladeWeaponTraceComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -398,13 +397,19 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	const EBladeHitResult HitResult = UBladeCombatStatics::DetermineHitResult(*TargetASC, SourceActor);
 	const FGameplayTag EventTag = UBladeCombatStatics::GetHitReceivedEventTag(HitResult);
 	
-	UBladeGameplayStatics::SendGameplayEvent(*TargetASC, EventTag, SourceActor, Payload.Target);
+	FGameplayEventData HitReceivedData;
+	HitReceivedData.Instigator = SourceActor;
+	HitReceivedData.Target = Payload.Target;
+	TargetASC->HandleGameplayEvent(EventTag, &HitReceivedData);
 
 	// The defender already knows through HitReceived; this tells the attacker their hit was deflected.
 	// Used to show UI bars when attack is deflected but no damage has been dealt.
 	if (HitResult == EBladeHitResult::Deflected)
 	{
-		UBladeGameplayStatics::SendGameplayEvent(*SourceASC, BladeGameplayTags::Event_Combat_AttackDeflected, Payload.Target, SourceActor);
+		FGameplayEventData AttackDeflectedData;
+		AttackDeflectedData.Instigator = Payload.Target;
+		AttackDeflectedData.Target = SourceActor;
+		SourceASC->HandleGameplayEvent(BladeGameplayTags::Event_Combat_AttackDeflected, &AttackDeflectedData);
 	}
 
 	ApplyHitEffects(HitResult, *SourceASC, *TargetASC);
@@ -420,7 +425,10 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 	// Sent last: our own clash ability cancels this attack as soon as it activates
 	if (HitResult == EBladeHitResult::Clashed)
 	{
-		UBladeGameplayStatics::SendGameplayEvent(*SourceASC, BladeGameplayTags::Event_Combat_Clash, Payload.Target, SourceActor);
+		FGameplayEventData ClashData;
+		ClashData.Instigator = Payload.Target;
+		ClashData.Target = SourceActor;
+		SourceASC->HandleGameplayEvent(BladeGameplayTags::Event_Combat_Clash, &ClashData);
 	}
 }
 
