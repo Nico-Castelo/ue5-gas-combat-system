@@ -43,6 +43,12 @@ void ABladeAIController::OnPossess(APawn* InPawn)
 	ASC->AddGameplayEventTagContainerDelegate(
 		FGameplayTagContainer(BladeGameplayTags::Event_Combat_HitReceived_Deflected),
 		FGameplayEventTagMulticastDelegate::FDelegate::CreateUObject(this, &ABladeAIController::OnDeflected));
+	
+	ASC->AddGameplayEventTagContainerDelegate(
+		FGameplayTagContainer(BladeGameplayTags::Event_Combat_HitReceived_Clean),
+		FGameplayEventTagMulticastDelegate::FDelegate::CreateUObject(this, &ABladeAIController::OnCleanHitReceived));
+	
+	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Blocking).AddUObject(this, &ABladeAIController::OnGuardChanged);
 }
 
 void ABladeAIController::OnPawnDeath(const FGameplayTag Tag, int32 NewCount)
@@ -81,5 +87,23 @@ void ABladeAIController::OnTargetSwingChanged(const FGameplayTag Tag, int32 NewC
 void ABladeAIController::OnDeflected(FGameplayTag EventTag, const FGameplayEventData* Payload)
 {
 	++ConsecutiveDeflects;
+}
+
+void ABladeAIController::OnCleanHitReceived(FGameplayTag EventTag, const FGameplayEventData* Payload)
+{
+	UBlackboardComponent* BlackboardComp = GetBlackboardComponent();
+	if (!BlackboardComp) return;
+
+	BlackboardComp->SetValueAsInt(NAME_CleanHitsInARow, BlackboardComp->GetValueAsInt(NAME_CleanHitsInARow) + 1);
+}
+
+void ABladeAIController::OnGuardChanged(const FGameplayTag Tag, int32 NewCount)
+{
+	if (NewCount > 0) return;
+
+	UBlackboardComponent* BlackboardComp = GetBlackboardComponent();
+	if (!BlackboardComp) return;
+
+	BlackboardComp->SetValueAsInt(NAME_CleanHitsInARow, 0);
 }
 

@@ -26,6 +26,10 @@ protected:
 	
 	void OnDeflected(FGameplayTag EventTag, const FGameplayEventData* Payload);
 	
+	void OnCleanHitReceived(FGameplayTag EventTag, const FGameplayEventData* Payload);
+	
+	void OnGuardChanged(const FGameplayTag Tag, int32 NewCount);
+	
 	UPROPERTY(EditDefaultsOnly, Category = "AI")
 	TObjectPtr<UBehaviorTree> BehaviourTree;
 	
