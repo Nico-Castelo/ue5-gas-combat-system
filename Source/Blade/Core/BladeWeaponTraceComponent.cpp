@@ -50,35 +50,34 @@ void UBladeWeaponTraceComponent::TickComponent(float DeltaTime, ELevelTick TickT
 	
 	UAbilitySystemComponent* ASC = AbilitySystemComponent.Get();
 	if (!ASC) return;
-
-	const FVector Start = WeaponMesh->GetSocketLocation(TraceStartSocketName);
-	const FVector End = WeaponMesh->GetSocketLocation(TraceEndSocketName);
+	
+	SampleWeaponPositions(CurrentPositions);
 	
 	const bool bDebugDraw = CVarWeaponTraceDebugDraw.GetValueOnGameThread();
 	const EDrawDebugTrace::Type DebugDrawType = bDebugDraw ? EDrawDebugTrace::ForDuration : EDrawDebugTrace::None;
-	
+
 	TArray<FHitResult> Hits;
-	
-	UKismetSystemLibrary::SphereTraceMulti(this, Start, End, TraceRadius,
-		UEngineTypes::ConvertToTraceType(ECC_Weapon), false, { GetOwner() },
-		DebugDrawType, Hits, true, FLinearColor::Red, FLinearColor::Green, 2.0f);
-
-	for (const FHitResult& Hit: Hits)
+	for (int i = 0; i < CurrentPositions.Num(); ++i)
 	{
-		AActor* HitActor = Hit.GetActor();
+		const FVector Start = PreviousPositions[i];
+		const FVector End = CurrentPositions[i];
 		
-		if (!HitActor || HitActors.Contains(HitActor)) continue;
+		UKismetSystemLibrary::SphereTraceMulti(this, Start, End, TraceRadius,
+	UEngineTypes::ConvertToTraceType(ECC_Weapon), false, { GetOwner() },
+	DebugDrawType, Hits, true, FLinearColor::Red, FLinearColor::Green, 2.0f);
 		
-		HitActors.Add(HitActor);
-
-		FGameplayEventData Payload;
-		Payload.Instigator = GetOwner();
-		Payload.Target = HitActor;
-		Payload.ContextHandle = ASC->MakeEffectContext();
-		Payload.ContextHandle.AddHitResult(Hit);
-		
-		ASC->HandleGameplayEvent(BladeGameplayTags::Event_Combat_HitDealt, &Payload);
+		for (const FHitResult& Hit: Hits)
+		{
+			ProcessHit(Hit, *ASC);
+			
+			if (!IsComponentTickEnabled())
+			{
+				return;
+			}
+		}
 	}
+	
+	Swap(PreviousPositions, CurrentPositions);
 }
 
 void UBladeWeaponTraceComponent::StartTrace()
@@ -86,6 +85,7 @@ void UBladeWeaponTraceComponent::StartTrace()
 	if (!WeaponMesh || !AbilitySystemComponent.IsValid()) return;
 
 	HitActors.Reset();
+	SampleWeaponPositions(PreviousPositions);
 	SetComponentTickEnabled(true);
 }
 
@@ -105,3 +105,41 @@ FVector UBladeWeaponTraceComponent::GetBladeCenter() const
 	return FMath::Lerp(Start, End, 0.5f);
 }
 
+void UBladeWeaponTraceComponent::ProcessHit(const FHitResult& Hit, UAbilitySystemComponent& ASC)
+{
+	AActor* HitActor = Hit.GetActor();
+		
+	if (!HitActor || HitActors.Contains(HitActor))
+	{
+		return;
+	}
+		
+	HitActors.Add(HitActor);
+
+	FGameplayEventData Payload;
+	Payload.Instigator = GetOwner();
+	Payload.Target = HitActor;
+	Payload.ContextHandle = ASC.MakeEffectContext();
+	Payload.ContextHandle.AddHitResult(Hit);
+		
+	ASC.HandleGameplayEvent(BladeGameplayTags::Event_Combat_HitDealt, &Payload);
+}
+
+void UBladeWeaponTraceComponent::SampleWeaponPositions(TArray<FVector>& OutPositions) const
+{
+	const FVector Start = WeaponMesh->GetSocketLocation(TraceStartSocketName);
+	const FVector End = WeaponMesh->GetSocketLocation(TraceEndSocketName);
+	
+	const int32 Count = FMath::Max(2, SampleCount);
+	
+	OutPositions.SetNum(Count);
+
+	for (int i = 0; i < Count; ++i)
+	{
+		const float Alpha = static_cast<float>(i) / (Count - 1);
+		
+		const FVector Position = FMath::Lerp(Start, End, Alpha);
+		
+		OutPositions[i] = Position;
+	}
+}
