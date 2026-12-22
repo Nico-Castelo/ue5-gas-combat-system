@@ -18,6 +18,11 @@ AGENTS.md
 # Third-party Fab packs (license — never commit)
 Content/Sword_Animations/
 Content/SlashTrail_SoftTofu/
+Content/RealisticSwordSoundEffects/
+
+# Combat sounds built from the Fab packs above (Fab Standard License: no redistribution)
+Content/LicensedAudio/
+SourceArt/Audio/Combat/
 
 # Compiled Object files
 *.slo

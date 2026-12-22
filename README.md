@@ -48,3 +48,5 @@ I'm working on the timing of the enemy's defense and on making hits, blocks and 
 # Credits
 
 The sword animation pack was created by 9CG. The pack contains raw animations, which has given me the opportunity to learn how to build a basic combat animation setup, integrate the animations into Unreal Engine, and fine-tune them for the project. It is a paid asset pack and is not included in this repository.
+
+The combat sound effects are layered and edited from two Fab packs: Free Realistic Sword Sound Effects Pack by Modern Monkey Studios and Slash Trail by SoftTofu. Both are under the Fab Standard License, so neither the packs nor the sounds built from them are included in this repository.
