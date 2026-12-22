@@ -4,6 +4,7 @@
 #include "BladeGameplayAbility.h"
 #include "BladeGameplayAbility_Attack.generated.h"
 
+class UBladeAttackData;
 class UBladeWeaponTraceComponent;
 class UMotionWarpingComponent;
 enum class EBladeHitResult : uint8;
@@ -63,19 +64,13 @@ protected:
 	void OnBlockCancelWindowEnd(FGameplayEventData Payload);
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
-	TObjectPtr<UAnimMontage> AttackMontage;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Attack")
-	TArray<FName> ComboSections;
+	TObjectPtr<UBladeAttackData> AttackData;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	TSubclassOf<UGameplayEffect> DamageEffect;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	TSubclassOf<UGameplayEffect> PostureDamageEffect;
-	
-	UPROPERTY(EditDefaultsOnly, Category = "Attack")
-	TSubclassOf<UGameplayEffect> DeflectPostureDamageEffect;
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	float CleanHitStopDuration = 0.06f;
@@ -88,14 +83,6 @@ protected:
 	
 	UPROPERTY(EditDefaultsOnly, Category = "Attack")
 	FName WarpTargetName = TEXT("CombatTarget");
-	
-	/* Distance from the target where the attack stops */
-	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
-	float AttackStopDistance = 100.0f;
-	
-	/* Targets farther than this are not chased */
-	UPROPERTY(EditDefaultsOnly, Category = "Attack|Warp", meta = (ClampMin = "0.0"))
-	float MaxWarpDistance = 400.0f;
 	
 	int32 ComboIndex = 0;
 	

@@ -9,6 +9,8 @@
 #include "AbilitySystem/Attributes/BladeAttributeSet.h"
 #include "Core/BladeCharacterBase.h"
 #include "Combat/BladeCombatStatics.h"
+#include "Combat/Data/BladeAttackData.h"
+#include "Animation/AnimMontage.h"
 #include "Core/BladeWeaponTraceComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
@@ -73,8 +75,9 @@ void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHan
 
 	ListenForAttackEvents();
 
+	const TArray<FName>& ComboSections = AttackData->ComboSections;
 	const FName StartSection = ComboSections.IsValidIndex(0) ? ComboSections[0] : NAME_None;
-	PlayMontageAndEndOnCompletion(AttackMontage, StartSection);
+	PlayMontageAndEndOnCompletion(AttackData->AttackMontage, StartSection);
 
 	UE_LOG(LogBlade, Verbose, TEXT("Attack activated on %s"), *GetNameSafe(GetAvatarActorFromActorInfo()));
 }
@@ -104,9 +107,11 @@ void UBladeGameplayAbility_Attack::EndAbility(const FGameplayAbilitySpecHandle H
 
 bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
 {
-	if (!ensureMsgf(AttackMontage, TEXT("%s: AttackMontage is not set"), *GetNameSafe(this))) return false;
+	if (!ensureMsgf(AttackData, TEXT("%s: AttackData is not set"), *GetNameSafe(this))) return false;
+	const UAnimMontage* AttackMontage = AttackData->AttackMontage.Get();
+	if (!ensureMsgf(AttackMontage, TEXT("%s: AttackMontage is not set"), *GetNameSafe(AttackData.Get()))) return false;
 
-	for (const FName SectionName : ComboSections)
+	for (const FName SectionName : AttackData->ComboSections)
 	{
 		if (!ensureMsgf(AttackMontage->IsValidSectionName(SectionName), TEXT("%s: %s has no section named %s"), *GetNameSafe(this), *GetNameSafe(AttackMontage), *SectionName.ToString()))
 		{
@@ -167,6 +172,7 @@ void UBladeGameplayAbility_Attack::ListenForAttackEvents()
 
 void UBladeGameplayAbility_Attack::AdvanceCombo()
 {
+	const TArray<FName>& ComboSections = AttackData->ComboSections;
 	const int32 NextSection = ComboIndex + 1 < ComboSections.Num() ? ComboIndex + 1 : 0;
 	bComboInputQueued = false;
 
@@ -224,7 +230,7 @@ void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
 		return;
 	}
 
-	if (Distance > MaxWarpDistance)
+	if (Distance > AttackData->MaxWarpDistance)
 	{
 		MotionWarpingComp->RemoveWarpTarget(WarpTargetName);
 		return;
@@ -233,6 +239,7 @@ void UBladeGameplayAbility_Attack::UpdateWarpTarget() const
 	const FVector ToTarget = (Target->GetActorLocation() - OwnerLocation).GetSafeNormal2D();
 
 	// If we're already closer than the stop distance, stay put instead of stepping back
+	const float AttackStopDistance = AttackData->AttackStopDistance;
 	const FVector WarpLocation = Distance > AttackStopDistance
 		? Target->GetActorLocation() - ToTarget * AttackStopDistance
 		: OwnerLocation;
@@ -249,9 +256,11 @@ void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UA
 	case EBladeHitResult::Deflected:
 	{
 		// The defender's deflect pushes posture damage back onto the attacker
-		const FGameplayEffectSpecHandle DeflectPostureSpecHandle = TargetASC.MakeOutgoingSpec(DeflectPostureDamageEffect, GetAbilityLevel(), TargetASC.MakeEffectContext());
+		const FGameplayEffectSpecHandle DeflectPostureSpecHandle = TargetASC.MakeOutgoingSpec(PostureDamageEffect, GetAbilityLevel(), TargetASC.MakeEffectContext());
 		if (DeflectPostureSpecHandle.IsValid())
 		{
+			DeflectPostureSpecHandle.Data->SetSetByCallerMagnitude(BladeGameplayTags::Data_PostureDamage, AttackData->DeflectPostureDamage);
+			
 			TargetASC.ApplyGameplayEffectSpecToTarget(*DeflectPostureSpecHandle.Data.Get(), &SourceASC);
 		}
 		break;
@@ -259,8 +268,11 @@ void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UA
 	case EBladeHitResult::Clean:
 	{
 		const FGameplayEffectSpecHandle DamageSpecHandle = MakeOutgoingGameplayEffectSpec(DamageEffect);
+		
 		if (DamageSpecHandle.IsValid())
 		{
+			DamageSpecHandle.Data->SetSetByCallerMagnitude(BladeGameplayTags::Data_Damage, -AttackData->Damage);
+			
 			SourceASC.ApplyGameplayEffectSpecToTarget(*DamageSpecHandle.Data.Get(), &TargetASC);
 		}
 		break;
@@ -275,6 +287,8 @@ void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UA
 	const FGameplayEffectSpecHandle PostureSpecHandle = MakeOutgoingGameplayEffectSpec(PostureDamageEffect);
 	if (PostureSpecHandle.IsValid())
 	{
+		PostureSpecHandle.Data->SetSetByCallerMagnitude(BladeGameplayTags::Data_PostureDamage, AttackData->PostureDamage);
+		
 		SourceASC.ApplyGameplayEffectSpecToTarget(*PostureSpecHandle.Data.Get(), &TargetASC);
 	}
 }
@@ -379,7 +393,6 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 {
 	if (!ensureMsgf(DamageEffect, TEXT("%s: DamageEffect is not set"), *GetNameSafe(this))) return;
 	if (!ensureMsgf(PostureDamageEffect, TEXT("%s: PostureDamageEffect is not set"), *GetNameSafe(this))) return;
-	if (!ensureMsgf(DeflectPostureDamageEffect, TEXT("%s: DeflectPostureDamageEffect is not set"), *GetNameSafe(this))) return;
 
 	UAbilitySystemComponent* SourceASC = GetAbilitySystemComponentFromActorInfo();
 

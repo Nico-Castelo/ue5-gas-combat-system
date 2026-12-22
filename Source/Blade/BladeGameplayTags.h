@@ -61,4 +61,8 @@ namespace BladeGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Combat_Block);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Combat_Hit);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(GameplayCue_Combat_Evade);
+	
+	// Data Tags
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_Damage);
+	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Data_PostureDamage);
 }
