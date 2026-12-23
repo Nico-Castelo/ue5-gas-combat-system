@@ -36,10 +36,9 @@ void ABladeAIController::OnPossess(APawn* InPawn)
 	
 	UAbilitySystemComponent* PlayerASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(PlayerPawn);
 	check(PlayerASC);
-	TargetAbilitySystem = PlayerASC;
-	PlayerASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).AddUObject(this, &ABladeAIController::OnCombatantDeath);
+	PlayerASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).AddUObject(this, &ABladeAIController::OnPawnDeath);
 	
-	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).AddUObject(this, &ABladeAIController::OnCombatantDeath);
+	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).AddUObject(this, &ABladeAIController::OnPawnDeath);
 	PlayerASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Attacking_Swinging).AddUObject(this, &ABladeAIController::OnTargetSwingChanged);
 	
 	ASC->AddGameplayEventTagContainerDelegate(
@@ -53,30 +52,13 @@ void ABladeAIController::OnPossess(APawn* InPawn)
 	ASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Blocking).AddUObject(this, &ABladeAIController::OnGuardChanged);
 }
 
-void ABladeAIController::OnUnPossess()
-{
-	if (ABladeEnemyCharacter* Enemy = Cast<ABladeEnemyCharacter>(GetPawn()))
-	{
-		Enemy->GetAbilitySystemComponent()->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).RemoveAll(this);
-	}
-
-	if (UAbilitySystemComponent* PlayerASC = TargetAbilitySystem.Get())
-	{
-		PlayerASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Dead).RemoveAll(this);
-		PlayerASC->RegisterGameplayTagEvent(BladeGameplayTags::State_Attacking_Swinging).RemoveAll(this);
-	}
-	TargetAbilitySystem.Reset();
-
-	Super::OnUnPossess();
-}
-
-void ABladeAIController::OnCombatantDeath(const FGameplayTag Tag, int32 NewCount)
+void ABladeAIController::OnPawnDeath(const FGameplayTag Tag, int32 NewCount)
 {
 	if (NewCount <= 0) return;
 	
 	if (BrainComponent)
 	{
-		BrainComponent->StopLogic(TEXT("Duel ended"));
+		BrainComponent->StopLogic(TEXT("Dead"));
 	}
 	
 	ClearFocus(EAIFocusPriority::Gameplay);
