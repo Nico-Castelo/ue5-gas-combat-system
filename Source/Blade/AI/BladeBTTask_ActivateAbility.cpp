@@ -1,8 +1,7 @@
 #include "BladeBTTask_ActivateAbility.h"
 
 #include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
-#include "AIController.h"
+#include "BladeAIHelpers.h"
 
 UBladeBTTask_ActivateAbility::UBladeBTTask_ActivateAbility()
 {
@@ -11,14 +10,8 @@ UBladeBTTask_ActivateAbility::UBladeBTTask_ActivateAbility()
 
 EBTNodeResult::Type UBladeBTTask_ActivateAbility::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	AAIController* AIController = OwnerComp.GetAIOwner();
-	if (!AIController) return EBTNodeResult::Failed;
-	
-	APawn* AIPawn = AIController->GetPawn();
-	if (!AIPawn) return EBTNodeResult::Failed;
-	
-	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(AIPawn);
-	if (!ensure(ASC)) return EBTNodeResult::Failed;
+	UAbilitySystemComponent* ASC = BladeAI::GetControlledPawnASC(OwnerComp);
+	if (!ASC) return EBTNodeResult::Failed;
 	
 	return ASC->TryActivateAbilitiesByTag(FGameplayTagContainer(AbilityTag)) ? EBTNodeResult::Succeeded : EBTNodeResult::Failed;
 }

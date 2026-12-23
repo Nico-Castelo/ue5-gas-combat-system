@@ -1,8 +1,7 @@
 #include "BladeBTTask_PerformAttack.h"
 
 #include "AbilitySystemComponent.h"
-#include "AbilitySystemGlobals.h"
-#include "AIController.h"
+#include "BladeAIHelpers.h"
 #include "BladeGameplayTags.h"
 #include "Abilities/GameplayAbilityTypes.h"
 
@@ -14,14 +13,8 @@ UBladeBTTask_PerformAttack::UBladeBTTask_PerformAttack()
 
 EBTNodeResult::Type UBladeBTTask_PerformAttack::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	AAIController* AIController = OwnerComp.GetAIOwner();
-	if (!AIController) return EBTNodeResult::Failed;
-	
-	APawn* AIPawn = AIController->GetPawn();
-	if (!AIPawn) return EBTNodeResult::Failed;
-	
-	UAbilitySystemComponent* ASC = UAbilitySystemGlobals::GetAbilitySystemComponentFromActor(AIPawn);
-	if (!ensure(ASC)) return EBTNodeResult::Failed;
+	UAbilitySystemComponent* ASC = BladeAI::GetControlledPawnASC(OwnerComp);
+	if (!ASC) return EBTNodeResult::Failed;
 	
 	AttackerASC = ASC;
 	
