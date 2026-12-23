@@ -73,10 +73,7 @@ void UBladeGameplayAbility_PostureBreak::EndAbility(const FGameplayAbilitySpecHa
 
 void UBladeGameplayAbility_PostureBreak::ListenForEvents()
 {
-	UAbilityTask_WaitGameplayEvent* WaitKnockdownLoop = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_KnockdownLoop_Begin, nullptr, true);
-	WaitKnockdownLoop->EventReceived.AddDynamic(this, &UBladeGameplayAbility_PostureBreak::OnKnockdownLoopBegin);
-	WaitKnockdownLoop->ReadyForActivation();
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_KnockdownLoop_Begin, true)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_PostureBreak::OnKnockdownLoopBegin);
 }
 
 void UBladeGameplayAbility_PostureBreak::OnKnockdownLoopBegin(FGameplayEventData Payload)

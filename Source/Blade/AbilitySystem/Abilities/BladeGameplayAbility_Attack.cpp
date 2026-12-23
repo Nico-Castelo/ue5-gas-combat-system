@@ -121,50 +121,15 @@ bool UBladeGameplayAbility_Attack::IsAttackSetupValid() const
 
 void UBladeGameplayAbility_Attack::ListenForAttackEvents()
 {
-	UAbilityTask_WaitGameplayEvent* WaitCombo = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-	this, BladeGameplayTags::Event_Input_ComboQueued, nullptr, false);
-	WaitCombo->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboQueued);
-	WaitCombo->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* WaitBlockPressed = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Input_BlockPressed, nullptr, false);
-	WaitBlockPressed->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnBlockPressed);
-	WaitBlockPressed->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* BlockCancelEnd = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_BlockCancel_End, nullptr, false);
-	BlockCancelEnd->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnBlockCancelWindowEnd);
-	BlockCancelEnd->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* ComboWindowBegin = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_ComboWindow_Begin, nullptr, false);
-	ComboWindowBegin->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboWindowBegin);
-	ComboWindowBegin->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* ComboWindowEnd = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_ComboWindow_End, nullptr, false);
-	ComboWindowEnd->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboWindowEnd);
-	ComboWindowEnd->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* HitWindowBegin = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_HitWindow_Begin, nullptr, false);
-	HitWindowBegin->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnHitWindowBegin);
-	HitWindowBegin->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* HitWindowEnd = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_HitWindow_End, nullptr, false);
-	HitWindowEnd->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnHitWindowEnd);
-	HitWindowEnd->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* WaitRecover = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_Recover, nullptr, false);
-	WaitRecover->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnRecoveryStarted);
-	WaitRecover->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* WeaponHit = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Combat_HitDealt, nullptr, false);
-	WeaponHit->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnWeaponHit);
-	WeaponHit->ReadyForActivation();
+	ListenForGameplayEvent(BladeGameplayTags::Event_Input_ComboQueued)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboQueued);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnBlockPressed);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_BlockCancel_End)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnBlockCancelWindowEnd);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_ComboWindow_Begin)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboWindowBegin);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_ComboWindow_End)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnComboWindowEnd);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_HitWindow_Begin)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnHitWindowBegin);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_HitWindow_End)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnHitWindowEnd);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_Recover)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnRecoveryStarted);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Combat_HitDealt)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Attack::OnWeaponHit);
 }
 
 void UBladeGameplayAbility_Attack::AdvanceCombo()

@@ -68,26 +68,12 @@ void UBladeGameplayAbility_Block::EndAbility(const FGameplayAbilitySpecHandle Ha
 
 void UBladeGameplayAbility_Block::ListenForBlockEvents()
 {
-	UAbilityTask_WaitGameplayEvent* BlockHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Combat_HitReceived_Blocked, nullptr, false);
-	BlockHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
-	BlockHitEvent->ReadyForActivation();
+	ListenForGameplayEvent(BladeGameplayTags::Event_Combat_HitReceived_Blocked)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockHit);
 
 	// GA_Deflect only opens the timing window and has already ended when the hit lands, so the guard plays the deflect reaction
-	UAbilityTask_WaitGameplayEvent* DeflectHitEvent = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Combat_HitReceived_Deflected, nullptr, false);
-	DeflectHitEvent->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnDeflectHit);
-	DeflectHitEvent->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* BlockPressed = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Input_BlockPressed, nullptr, false);
-	BlockPressed->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockPressed);
-	BlockPressed->ReadyForActivation();
-	
-	UAbilityTask_WaitGameplayEvent* BlockReleased = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Input_BlockReleased, nullptr, false);
-	BlockReleased->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockReleased);
-	BlockReleased->ReadyForActivation();
+	ListenForGameplayEvent(BladeGameplayTags::Event_Combat_HitReceived_Deflected)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnDeflectHit);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Input_BlockPressed)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockPressed);
+	ListenForGameplayEvent(BladeGameplayTags::Event_Input_BlockReleased)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Block::OnBlockReleased);
 }
 
 void UBladeGameplayAbility_Block::SetGuardLowering(bool bLowering) const

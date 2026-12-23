@@ -1,6 +1,7 @@
 #include "BladeGameplayAbility.h"
 
 #include "Abilities/Tasks/AbilityTask_PlayMontageAndWait.h"
+#include "Abilities/Tasks/AbilityTask_WaitGameplayEvent.h"
 
 UBladeGameplayAbility::UBladeGameplayAbility()
 {
@@ -25,6 +26,15 @@ void UBladeGameplayAbility::PlayMontageAndEndOnCompletion(UAnimMontage* Montage,
 	MontageTask->OnCancelled.AddDynamic(this, &UBladeGameplayAbility::OnMontageCancelled);
 
 	MontageTask->ReadyForActivation();
+}
+
+UAbilityTask_WaitGameplayEvent* UBladeGameplayAbility::ListenForGameplayEvent(FGameplayTag EventTag, bool bOnlyTriggerOnce)
+{
+	UAbilityTask_WaitGameplayEvent* EventTask = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
+		this, EventTag, nullptr, bOnlyTriggerOnce);
+	EventTask->ReadyForActivation();
+	
+	return EventTask;
 }
 
 void UBladeGameplayAbility::OnMontageCompleted()

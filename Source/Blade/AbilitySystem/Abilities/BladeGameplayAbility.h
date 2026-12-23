@@ -4,6 +4,7 @@
 #include "Abilities/GameplayAbility.h"
 #include "BladeGameplayAbility.generated.h"
 
+class UAbilityTask_WaitGameplayEvent;
 class UAnimMontage;
 
 UCLASS(Abstract)
@@ -18,6 +19,8 @@ public:
 protected:
 	
 	void PlayMontageAndEndOnCompletion(UAnimMontage* Montage, FName StartSection = NAME_None);
+	
+	UAbilityTask_WaitGameplayEvent* ListenForGameplayEvent(FGameplayTag EventTag, bool bOnlyTriggerOnce = false);
 	
 	UFUNCTION()
 	virtual void OnMontageCompleted();

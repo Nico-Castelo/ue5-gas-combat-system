@@ -69,10 +69,7 @@ void UBladeGameplayAbility_Evade::ActivateAbility(const FGameplayAbilitySpecHand
 		}
 	}
 	
-	UAbilityTask_WaitGameplayEvent* WaitRecover = UAbilityTask_WaitGameplayEvent::WaitGameplayEvent(
-		this, BladeGameplayTags::Event_Montage_Recover, nullptr, true);
-	WaitRecover->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Evade::OnRecoveryStarted);
-	WaitRecover->ReadyForActivation();
+	ListenForGameplayEvent(BladeGameplayTags::Event_Montage_Recover, true)->EventReceived.AddDynamic(this, &UBladeGameplayAbility_Evade::OnRecoveryStarted);
 	
 	if (MontageToPlay && Rate > 0.0f)
 	{
