@@ -15,7 +15,6 @@ namespace BladeGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Sprint);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Death);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_PostureBreak);
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Ability_Clash);
 	
 	// State tags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(State_Attacking);
@@ -46,7 +45,6 @@ namespace BladeGameplayTags
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_HitReceived_Blocked);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_HitReceived_Deflected);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_AttackDeflected);
-	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Clash);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_Death);
 	UE_DECLARE_GAMEPLAY_TAG_EXTERN(Event_Combat_PostureBroken);
 	

@@ -22,8 +22,6 @@ namespace
 		{
 		case EBladeHitResult::Clean:
 			return TEXT("Clean");
-		case EBladeHitResult::Clashed:
-			return TEXT("Clash");
 		case EBladeHitResult::Blocked:
 			return TEXT("Block");
 		case EBladeHitResult::Deflected:
@@ -49,7 +47,6 @@ UBladeGameplayAbility_Attack::UBladeGameplayAbility_Attack()
 	
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Block);
 	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Sprint);
-	CancelAbilitiesWithTag.AddTag(BladeGameplayTags::Ability_Clash);
 }
 
 void UBladeGameplayAbility_Attack::ActivateAbility(const FGameplayAbilitySpecHandle Handle,
@@ -277,8 +274,6 @@ void UBladeGameplayAbility_Attack::ApplyHitEffects(EBladeHitResult HitResult, UA
 		}
 		break;
 	}
-	case EBladeHitResult::Clashed:
-		return;
 	case EBladeHitResult::Blocked:
 		break;
 	}
@@ -307,7 +302,6 @@ void UBladeGameplayAbility_Attack::PlayHitFeedback(EBladeHitResult HitResult, UA
 	switch (HitResult)
 	{
 	case EBladeHitResult::Deflected:
-	case EBladeHitResult::Clashed:
 		CueTag = BladeGameplayTags::GameplayCue_Combat_Deflect;
 		HitStopDuration = DeflectHitStopDuration;
 		if (DefenderWeapon) CueParameters.Location = DefenderWeapon->GetBladeCenter();
@@ -434,15 +428,6 @@ void UBladeGameplayAbility_Attack::OnWeaponHit(FGameplayEventData Payload)
 		SourceASC->GetNumericAttribute(UBladeAttributeSet::GetPostureAttribute()),
 		TargetASC->GetNumericAttribute(UBladeAttributeSet::GetHealthAttribute()),
 		TargetASC->GetNumericAttribute(UBladeAttributeSet::GetPostureAttribute()));
-	
-	// Sent last: our own clash ability cancels this attack as soon as it activates
-	if (HitResult == EBladeHitResult::Clashed)
-	{
-		FGameplayEventData ClashData;
-		ClashData.Instigator = Payload.Target;
-		ClashData.Target = SourceActor;
-		SourceASC->HandleGameplayEvent(BladeGameplayTags::Event_Combat_Clash, &ClashData);
-	}
 }
 
 void UBladeGameplayAbility_Attack::OnComboQueued(FGameplayEventData Payload)

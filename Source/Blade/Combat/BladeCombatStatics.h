@@ -10,7 +10,6 @@ class UAbilitySystemComponent;
 enum class EBladeHitResult : uint8
 {
 	Clean,
-	Clashed,
 	Blocked,
 	Deflected
 };

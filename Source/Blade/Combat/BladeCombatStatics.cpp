@@ -24,8 +24,6 @@ EBladeHitResult UBladeCombatStatics::DetermineHitResult(const UAbilitySystemComp
 
 	if (!IsValid(Defender) || !IsValid(Attacker)) return EBladeHitResult::Clean;
 
-	if (DefenderASC.HasMatchingGameplayTag(BladeGameplayTags::State_Attacking_Swinging) && IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clashed;
-
 	if (!DefenderASC.HasMatchingGameplayTag(BladeGameplayTags::State_Blocking) || !IsFacingAttacker(*Defender, *Attacker)) return EBladeHitResult::Clean;
 
 	if (DefenderASC.HasMatchingGameplayTag(BladeGameplayTags::State_DeflectWindow)) return EBladeHitResult::Deflected;
@@ -39,8 +37,6 @@ FGameplayTag UBladeCombatStatics::GetHitReceivedEventTag(EBladeHitResult HitResu
 	{
 	case EBladeHitResult::Clean:
 		return BladeGameplayTags::Event_Combat_HitReceived_Clean;
-	case EBladeHitResult::Clashed:
-		return BladeGameplayTags::Event_Combat_Clash;
 	case EBladeHitResult::Blocked:
 		return BladeGameplayTags::Event_Combat_HitReceived_Blocked;
 	case EBladeHitResult::Deflected:
